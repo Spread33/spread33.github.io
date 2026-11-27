@@ -3,110 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Server Shelf – Minecraft plugins, Skripts, FFA maps and server guides</title>
-<meta name="description" content="A free library of Minecraft server resources: plugins, Skript scripts, FFA maps and step-by-step server setup guides, with version compatibility and downloads.">
+<title>Arenix – Minecraft plugins, Skripts, FFA maps and server guides</title>
+<meta name="description" content="Arenix is a free library of Minecraft server resources: plugins, Skript scripts, FFA maps and step-by-step setup guides, with version compatibility and downloads.">
 <link rel="canonical" href="https://spread33.github.io/">
-<meta name="theme-color" content="#12161c">
+<meta name="theme-color" content="#161a2c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Server Shelf – Minecraft server resources">
+<meta property="og:title" content="Arenix – Minecraft server resources">
 <meta property="og:description" content="Plugins, Skripts, FFA maps and server setup guides for Minecraft server owners.">
 <meta property="og:url" content="https://spread33.github.io/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Server Shelf","url":"https://spread33.github.io/"}
+{"@context":"https://schema.org","@type":"WebSite","name":"Arenix","url":"https://spread33.github.io/"}
 </script>
+<script>document.documentElement.className="js"</script>
 <style>
 :root{
-  --bg:#12161c; --surface:#1a2029; --line:#2a3340;
-  --text:#e6e9ee; --muted:#98a2b0; --accent:#5ec4b6; --accent-ink:#0c1a18;
+  --bg:#161a2c; --surface:#1f2438; --line:#323855;
+  --text:#f2ead8; --muted:#a7a9bd; --sand:#f1d6a0;
+  --plugins:#8fb3d9; --skripts:#e0b872; --ffa:#d98a7c; --guides:#8fb8a0;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
-.brand{font-weight:700;font-size:1.1rem;letter-spacing:.01em}
-.hero{padding:48px 0 28px}
-h1{margin:0 0 12px;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;max-width:20ch}
-.hero p{margin:0 0 24px;color:var(--muted);max-width:56ch}
-.search{width:100%;max-width:520px;padding:12px 14px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px}
-.search::placeholder{color:var(--muted)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
-.filters button{font:inherit;font-size:.95rem;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
-.filters button:hover{border-color:var(--accent)}
-.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));padding-bottom:40px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px}
-.card h3{margin:0;font-size:1.05rem}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* hero with illustrated floating arena */
+.hero{position:relative;min-height:600px;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(transparent,var(--bg))}
+.hero .wrap{position:relative;z-index:2;padding-top:64px}
+h1{margin:0}
+.wm{display:block;font-size:clamp(3.6rem,15vw,7.5rem);font-weight:800;line-height:1;letter-spacing:-.045em;color:var(--text)}
+.sub{display:block;margin-top:16px;font-size:clamp(1.1rem,3.2vw,1.4rem);font-weight:500;color:#e4dcee;max-width:22ch;line-height:1.35}
+.search{display:block;width:100%;max-width:440px;margin-top:28px;padding:15px 16px;font:inherit;font-size:1.05rem;color:var(--text);background:rgba(22,26,44,.82);border:1px solid rgba(242,234,216,.28);border-radius:12px}
+.search::placeholder{color:#b8b9cb}
+.search:focus{border-color:var(--sand)}
+
+.js .wm,.js .sub,.js .search{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+.js .sub{animation-delay:.15s}
+.js .search{animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.float{animation:bob 7s ease-in-out infinite alternate}
+.f2{animation-duration:9s;animation-delay:-3s}
+.f3{animation-duration:8s;animation-delay:-5s}
+.f4{animation-duration:11s;animation-delay:-2s}
+@keyframes bob{from{transform:translateY(-9px)}to{transform:translateY(9px)}}
+.cloud{animation:drift 50s ease-in-out infinite alternate}
+.c2{animation-duration:70s;animation-delay:-20s}
+.c3{animation-duration:60s;animation-delay:-35s}
+@keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(70px)}}
+
+/* library */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 28px}
+.filters button{--c:var(--sand);display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .2s,border-color .2s}
+.filters button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.filters button:hover{border-color:var(--c)}
+.filters button span{color:var(--muted);font-size:.85rem}
+.filters button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#161a2c;font-weight:700}
+.filters button[aria-pressed="true"]::before{background:#161a2c}
+.filters button[aria-pressed="true"] span{color:#161a2c}
+[data-cat="plugins"]{--c:var(--plugins)}
+[data-cat="skripts"]{--c:var(--skripts)}
+[data-cat="ffa"]{--c:var(--ffa)}
+[data-cat="guides"]{--c:var(--guides)}
+
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));padding-bottom:56px}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .25s,border-color .25s,opacity .6s}
+.card:hover{transform:translateY(-4px);border-color:var(--c)}
+.kind{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--c)}
+.kind::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);transform:rotate(45deg)}
+.card h3{margin:0;font-size:1.2rem;line-height:1.3}
 .card p{margin:0;color:var(--muted);font-size:.95rem}
-.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin-top:auto;padding-top:8px}
-.sample{font-size:.8rem;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 6px;align-self:flex-start}
-.empty{display:none;padding:24px 0 48px;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:auto;padding-top:12px;font-size:.85rem;color:var(--muted)}
+.ver{border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--text)}
+.sample{margin-left:auto}
+.js .card{opacity:0;transform:translateY(16px)}
+.js .card.in{opacity:1;transform:none}
+.js .card.in:hover{transform:translateY(-4px)}
+.empty{display:none;padding:8px 0 56px;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .js .wm,.js .sub,.js .search,.js .card{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap bar">
-    <span class="brand">Server Shelf</span>
+<section class="hero">
+  <svg class="scene" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1b2040"/>
+        <stop offset=".55" stop-color="#4a4170"/>
+        <stop offset="1" stop-color="#b87f7a"/>
+      </linearGradient>
+      <g id="isl">
+        <path d="M10 56 Q100 70 190 56 L150 120 L110 160 L90 130 L55 105Z" fill="#574d6e"/>
+        <path d="M110 160 L150 120 L190 56 L130 66Z" fill="#473f5c" opacity=".75"/>
+        <path d="M0 40 Q10 20 50 18 Q100 10 150 18 Q190 20 200 40 Q100 54 0 40Z" fill="#86ad92"/>
+        <rect x="68" y="-4" width="6" height="24" fill="#5b4a58"/>
+        <circle cx="71" cy="-12" r="17" fill="#6f9a7f"/>
+        <rect x="132" y="4" width="5" height="16" fill="#5b4a58"/>
+        <circle cx="134" cy="-2" r="11" fill="#7aa688"/>
+      </g>
+    </defs>
+    <rect width="1200" height="600" fill="url(#sky)"/>
+    <circle cx="830" cy="210" r="92" fill="#f1d6a0" opacity=".85"/>
+    <g fill="#f2ead8" opacity=".14">
+      <g class="cloud"><ellipse cx="300" cy="150" rx="120" ry="22"/><ellipse cx="360" cy="136" rx="70" ry="20"/></g>
+      <g class="cloud c2"><ellipse cx="1000" cy="110" rx="110" ry="18"/><ellipse cx="940" cy="98" rx="60" ry="16"/></g>
+      <g class="cloud c3"><ellipse cx="620" cy="250" rx="130" ry="20"/><ellipse cx="680" cy="238" rx="64" ry="16"/></g>
+    </g>
+    <g class="float f4"><use href="#isl" transform="translate(440 380) scale(.5)"/></g>
+    <g class="float"><use href="#isl" transform="translate(640 310) scale(1.1)"/></g>
+    <g class="float f2"><use href="#isl" transform="translate(900 240) scale(.8)"/></g>
+    <g class="float f3"><use href="#isl" transform="translate(960 390) scale(1)"/></g>
+  </svg>
+  <div class="wrap">
+    <h1><span class="wm">Arenix</span><span class="sub">Resources for building Minecraft servers</span></h1>
+    <label for="q" style="position:absolute;left:-9999px">Search resources</label>
+    <input id="q" class="search" type="search" placeholder="Search plugins, Skripts, FFA maps, guides" autocomplete="off">
   </div>
-</header>
+</section>
 
 <main class="wrap">
-  <section class="hero">
-    <h1>Resources for building your Minecraft server</h1>
-    <p>Plugins, Skript scripts, FFA maps and setup guides. Each one lists the Minecraft versions it works with.</p>
-    <label for="q" class="sr" style="position:absolute;left:-9999px">Search resources</label>
-    <input id="q" class="search" type="search" placeholder="Search plugins, Skripts, maps, guides" autocomplete="off">
-  </section>
-
   <nav class="filters" aria-label="Categories">
-    <button type="button" data-cat="all" aria-pressed="true">All</button>
-    <button type="button" data-cat="plugins" aria-pressed="false">Plugins</button>
-    <button type="button" data-cat="skripts" aria-pressed="false">Skripts</button>
-    <button type="button" data-cat="ffa" aria-pressed="false">FFA maps</button>
-    <button type="button" data-cat="guides" aria-pressed="false">Guides</button>
+    <button type="button" data-filter="all" aria-pressed="true">All <span></span></button>
+    <button type="button" data-filter="plugins" data-cat="plugins" aria-pressed="false">Plugins <span></span></button>
+    <button type="button" data-filter="skripts" data-cat="skripts" aria-pressed="false">Skripts <span></span></button>
+    <button type="button" data-filter="ffa" data-cat="ffa" aria-pressed="false">FFA maps <span></span></button>
+    <button type="button" data-filter="guides" data-cat="guides" aria-pressed="false">Guides <span></span></button>
   </nav>
 
   <section class="grid" id="grid" aria-label="Resources">
-    <!-- SAMPLE LISTINGS: replace these with real ones. Each <article> is one listing. -->
+    <!-- SAMPLE LISTINGS: replace with real ones. Each <article> is one listing. -->
     <article class="card" data-cat="plugins">
-      <span class="sample">Sample</span>
+      <span class="kind">Plugin</span>
       <h3>Warp Menu</h3>
       <p>A clickable menu for setting up and teleporting to server warps.</p>
-      <div class="meta"><span>Plugin</span><span>Minecraft 1.21.x</span><span>Page coming soon</span></div>
+      <div class="foot"><span class="ver">1.21.x</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
     <article class="card" data-cat="plugins">
-      <span class="sample">Sample</span>
+      <span class="kind">Plugin</span>
       <h3>Chat Formatter</h3>
       <p>Change how player names and ranks look in chat.</p>
-      <div class="meta"><span>Plugin</span><span>Minecraft 1.20–1.21</span><span>Page coming soon</span></div>
+      <div class="foot"><span class="ver">1.20–1.21</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
     <article class="card" data-cat="skripts">
-      <span class="sample">Sample</span>
+      <span class="kind">Skript</span>
       <h3>Daily Rewards</h3>
       <p>A Skript that gives players a reward once every 24 hours.</p>
-      <div class="meta"><span>Skript</span><span>Skript 2.9+</span><span>Page coming soon</span></div>
+      <div class="foot"><span class="ver">Skript 2.9+</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
     <article class="card" data-cat="skripts">
-      <span class="sample">Sample</span>
+      <span class="kind">Skript</span>
       <h3>Custom Join Messages</h3>
       <p>Show a different welcome message for new and returning players.</p>
-      <div class="meta"><span>Skript</span><span>Skript 2.9+</span><span>Page coming soon</span></div>
+      <div class="foot"><span class="ver">Skript 2.9+</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
     <article class="card" data-cat="ffa">
-      <span class="sample">Sample</span>
+      <span class="kind">FFA map</span>
       <h3>Floating Islands</h3>
       <p>A compact FFA arena with islands, bridges and a central fight zone.</p>
-      <div class="meta"><span>FFA map</span><span>Minecraft 1.21.x</span><span>Page coming soon</span></div>
+      <div class="foot"><span class="ver">1.21.x</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
     <article class="card" data-cat="guides">
-      <span class="sample">Sample</span>
+      <span class="kind">Guide</span>
       <h3>Set up a Paper server</h3>
       <p>A step-by-step guide to running your first Paper server for friends.</p>
-      <div class="meta"><span>Guide</span><span>Beginner</span><span>Page coming soon</span></div>
+      <div class="foot"><span class="ver">Beginner</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
   </section>
 
@@ -114,7 +181,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 </main>
 
 <footer>
-  <div class="wrap">Server Shelf is a free community library for Minecraft server owners. Not affiliated with Mojang or Microsoft.</div>
+  <div class="wrap">Arenix is a free community library for Minecraft server owners. Not affiliated with Mojang or Microsoft.</div>
 </footer>
 
 <script>
@@ -125,13 +192,30 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
   var empty = document.getElementById('empty');
   var category = 'all';
 
+  buttons.forEach(function (btn) {
+    var f = btn.getAttribute('data-filter');
+    var n = f === 'all' ? cards.length : cards.filter(function (c) { return c.getAttribute('data-cat') === f; }).length;
+    btn.querySelector('span').textContent = n;
+  });
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    cards.forEach(function (c, i) { c.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(c); });
+  } else {
+    cards.forEach(function (c) { c.classList.add('in'); });
+  }
+
   function update() {
     var term = input.value.trim().toLowerCase();
     var shown = 0;
     cards.forEach(function (card) {
-      var matchCat = category === 'all' || card.getAttribute('data-cat') === category;
-      var matchText = !term || card.textContent.toLowerCase().indexOf(term) !== -1;
-      var show = matchCat && matchText;
+      var okCat = category === 'all' || card.getAttribute('data-cat') === category;
+      var okText = !term || card.textContent.toLowerCase().indexOf(term) !== -1;
+      var show = okCat && okText;
       card.style.display = show ? '' : 'none';
       if (show) shown++;
     });
@@ -140,7 +224,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      category = btn.getAttribute('data-cat');
+      category = btn.getAttribute('data-filter');
       buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
       update();
     });
