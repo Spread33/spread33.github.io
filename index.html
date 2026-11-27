@@ -55,7 +55,9 @@ h1{margin:0}
 @keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(70px)}}
 
 /* library */
-.filters{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 28px}
+.fgroup{margin-top:8px}
+.fl-label{margin:0 0 8px;color:var(--muted);font-size:.85rem}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
 .filters button{--c:var(--sand);display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .2s,border-color .2s}
 .filters button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .filters button:hover{border-color:var(--c)}
@@ -82,7 +84,16 @@ h1{margin:0}
 .js .card.in{opacity:1;transform:none}
 .js .card.in:hover{transform:translateY(-4px)}
 .empty{display:none;padding:8px 0 56px;color:var(--muted)}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem}
+footer{margin-top:8px;border-top:1px solid var(--line);background:#12162a;padding:48px 0 24px;color:var(--muted);font-size:.92rem}
+.fcols{display:grid;gap:32px;grid-template-columns:1.4fr 1fr 1fr 1fr}
+@media(max-width:760px){.fcols{grid-template-columns:1fr 1fr}.fcols>div:first-child{grid-column:1/-1}}
+footer h4{margin:0 0 12px;color:var(--text);font-size:.95rem}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--sand);text-decoration:underline}
+.fbrand{font-size:1.5rem;font-weight:800;color:var(--text);letter-spacing:-.03em}
+.fcols p{margin:8px 0 0;max-width:34ch}
+.fine{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);font-size:.85rem;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -129,6 +140,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 </section>
 
 <main class="wrap">
+  <div class="fgroup" id="library"><p class="fl-label">Category</p>
   <nav class="filters" aria-label="Categories">
     <button type="button" data-filter="all" aria-pressed="true">All <span></span></button>
     <button type="button" data-filter="plugins" data-cat="plugins" aria-pressed="false">Plugins <span></span></button>
@@ -136,40 +148,48 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
     <button type="button" data-filter="ffa" data-cat="ffa" aria-pressed="false">FFA maps <span></span></button>
     <button type="button" data-filter="guides" data-cat="guides" aria-pressed="false">Guides <span></span></button>
   </nav>
+  <p class="fl-label">Minecraft version</p>
+  <nav class="filters" aria-label="Minecraft version">
+    <button type="button" data-version="any" aria-pressed="true">Any version <span></span></button>
+    <button type="button" data-version="1.21" aria-pressed="false">1.21 <span></span></button>
+    <button type="button" data-version="1.20" aria-pressed="false">1.20 <span></span></button>
+    <button type="button" data-version="1.19" aria-pressed="false">1.19 <span></span></button>
+    <button type="button" data-version="1.18" aria-pressed="false">1.18 <span></span></button>
+  </nav></div>
 
   <section class="grid" id="grid" aria-label="Resources">
     <!-- SAMPLE LISTINGS: replace with real ones. Each <article> is one listing. -->
-    <article class="card" data-cat="plugins">
+    <article class="card" data-cat="plugins" data-versions="1.21">
       <span class="kind">Plugin</span>
       <h3>Warp Menu</h3>
       <p>A clickable menu for setting up and teleporting to server warps.</p>
       <div class="foot"><span class="ver">1.21.x</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
-    <article class="card" data-cat="plugins">
+    <article class="card" data-cat="plugins" data-versions="1.20 1.21">
       <span class="kind">Plugin</span>
       <h3>Chat Formatter</h3>
       <p>Change how player names and ranks look in chat.</p>
       <div class="foot"><span class="ver">1.20–1.21</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
-    <article class="card" data-cat="skripts">
+    <article class="card" data-cat="skripts" data-versions="1.19 1.20 1.21">
       <span class="kind">Skript</span>
       <h3>Daily Rewards</h3>
       <p>A Skript that gives players a reward once every 24 hours.</p>
-      <div class="foot"><span class="ver">Skript 2.9+</span><span>Page coming soon</span><span class="sample">Sample</span></div>
+      <div class="foot"><span class="ver">1.19–1.21</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
-    <article class="card" data-cat="skripts">
+    <article class="card" data-cat="skripts" data-versions="1.19 1.20 1.21">
       <span class="kind">Skript</span>
       <h3>Custom Join Messages</h3>
       <p>Show a different welcome message for new and returning players.</p>
-      <div class="foot"><span class="ver">Skript 2.9+</span><span>Page coming soon</span><span class="sample">Sample</span></div>
+      <div class="foot"><span class="ver">1.19–1.21</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
-    <article class="card" data-cat="ffa">
+    <article class="card" data-cat="ffa" data-versions="1.21">
       <span class="kind">FFA map</span>
       <h3>Floating Islands</h3>
       <p>A compact FFA arena with islands, bridges and a central fight zone.</p>
       <div class="foot"><span class="ver">1.21.x</span><span>Page coming soon</span><span class="sample">Sample</span></div>
     </article>
-    <article class="card" data-cat="guides">
+    <article class="card" data-cat="guides" data-versions="all">
       <span class="kind">Guide</span>
       <h3>Set up a Paper server</h3>
       <p>A step-by-step guide to running your first Paper server for friends.</p>
@@ -181,21 +201,68 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 </main>
 
 <footer>
-  <div class="wrap">Arenix is a free community library for Minecraft server owners. Not affiliated with Mojang or Microsoft.</div>
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <div class="fbrand">Arenix</div>
+        <p>A free library of plugins, Skripts, FFA maps and guides for Minecraft server owners.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#library" data-go="plugins">Plugins</a></li>
+          <li><a href="#library" data-go="skripts">Skripts</a></li>
+          <li><a href="#library" data-go="ffa">FFA maps</a></li>
+          <li><a href="#library" data-go="guides">Guides</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/Spread33" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/Spread33/spread33.github.io/issues" rel="noopener">Contact and feedback</a></li>
+          <li><a href="legal.html#takedown">Report a resource</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="legal.html#terms">Terms of use</a></li>
+          <li><a href="legal.html#privacy">Privacy policy</a></li>
+          <li><a href="legal.html#takedown">Content removal</a></li>
+          <li><a href="legal.html#disclaimer">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fine">
+      <span>© 2026 Arenix. All rights reserved.</span>
+      <span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span>
+    </div>
+  </div>
 </footer>
 
 <script>
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
-  var buttons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
+  var catButtons = Array.prototype.slice.call(document.querySelectorAll('button[data-filter]'));
+  var verButtons = Array.prototype.slice.call(document.querySelectorAll('button[data-version]'));
   var input = document.getElementById('q');
   var empty = document.getElementById('empty');
   var category = 'all';
+  var version = 'any';
 
-  buttons.forEach(function (btn) {
+  function hasVersion(card, v) {
+    var list = (card.getAttribute('data-versions') || 'all').split(' ');
+    return list.indexOf('all') !== -1 || list.indexOf(v) !== -1;
+  }
+
+  catButtons.forEach(function (btn) {
     var f = btn.getAttribute('data-filter');
-    var n = f === 'all' ? cards.length : cards.filter(function (c) { return c.getAttribute('data-cat') === f; }).length;
-    btn.querySelector('span').textContent = n;
+    btn.querySelector('span').textContent = f === 'all' ? cards.length : cards.filter(function (c) { return c.getAttribute('data-cat') === f; }).length;
+  });
+  verButtons.forEach(function (btn) {
+    var v = btn.getAttribute('data-version');
+    btn.querySelector('span').textContent = v === 'any' ? cards.length : cards.filter(function (c) { return hasVersion(c, v); }).length;
   });
 
   if ('IntersectionObserver' in window) {
@@ -214,20 +281,33 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
     var shown = 0;
     cards.forEach(function (card) {
       var okCat = category === 'all' || card.getAttribute('data-cat') === category;
+      var okVer = version === 'any' || hasVersion(card, version);
       var okText = !term || card.textContent.toLowerCase().indexOf(term) !== -1;
-      var show = okCat && okText;
+      var show = okCat && okVer && okText;
       card.style.display = show ? '' : 'none';
       if (show) shown++;
     });
     empty.style.display = shown ? 'none' : 'block';
   }
 
-  buttons.forEach(function (btn) {
+  function setCategory(f) {
+    category = f;
+    catButtons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-filter') === f ? 'true' : 'false'); });
+    update();
+  }
+
+  catButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () { setCategory(btn.getAttribute('data-filter')); });
+  });
+  verButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      category = btn.getAttribute('data-filter');
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      version = btn.getAttribute('data-version');
+      verButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
       update();
     });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-go]'), function (a) {
+    a.addEventListener('click', function () { setCategory(a.getAttribute('data-go')); });
   });
   input.addEventListener('input', update);
 })();
