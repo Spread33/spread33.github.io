@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server Shelf – Minecraft plugins, Skripts, FFA maps and server guides</title>
+<meta name="description" content="A free library of Minecraft server resources: plugins, Skript scripts, FFA maps and step-by-step server setup guides, with version compatibility and downloads.">
+<link rel="canonical" href="https://spread33.github.io/">
+<meta name="theme-color" content="#12161c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Server Shelf – Minecraft server resources">
+<meta property="og:description" content="Plugins, Skripts, FFA maps and server setup guides for Minecraft server owners.">
+<meta property="og:url" content="https://spread33.github.io/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Server Shelf","url":"https://spread33.github.io/"}
+</script>
+<style>
+:root{
+  --bg:#12161c; --surface:#1a2029; --line:#2a3340;
+  --text:#e6e9ee; --muted:#98a2b0; --accent:#5ec4b6; --accent-ink:#0c1a18;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{font-weight:700;font-size:1.1rem;letter-spacing:.01em}
+.hero{padding:48px 0 28px}
+h1{margin:0 0 12px;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;max-width:20ch}
+.hero p{margin:0 0 24px;color:var(--muted);max-width:56ch}
+.search{width:100%;max-width:520px;padding:12px 14px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.search::placeholder{color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.filters button{font:inherit;font-size:.95rem;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.filters button:hover{border-color:var(--accent)}
+.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));padding-bottom:40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin-top:auto;padding-top:8px}
+.sample{font-size:.8rem;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 6px;align-self:flex-start}
+.empty{display:none;padding:24px 0 48px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <span class="brand">Server Shelf</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Resources for building your Minecraft server</h1>
+    <p>Plugins, Skript scripts, FFA maps and setup guides. Each one lists the Minecraft versions it works with.</p>
+    <label for="q" class="sr" style="position:absolute;left:-9999px">Search resources</label>
+    <input id="q" class="search" type="search" placeholder="Search plugins, Skripts, maps, guides" autocomplete="off">
+  </section>
+
+  <nav class="filters" aria-label="Categories">
+    <button type="button" data-cat="all" aria-pressed="true">All</button>
+    <button type="button" data-cat="plugins" aria-pressed="false">Plugins</button>
+    <button type="button" data-cat="skripts" aria-pressed="false">Skripts</button>
+    <button type="button" data-cat="ffa" aria-pressed="false">FFA maps</button>
+    <button type="button" data-cat="guides" aria-pressed="false">Guides</button>
+  </nav>
+
+  <section class="grid" id="grid" aria-label="Resources">
+    <!-- SAMPLE LISTINGS: replace these with real ones. Each <article> is one listing. -->
+    <article class="card" data-cat="plugins">
+      <span class="sample">Sample</span>
+      <h3>Warp Menu</h3>
+      <p>A clickable menu for setting up and teleporting to server warps.</p>
+      <div class="meta"><span>Plugin</span><span>Minecraft 1.21.x</span><span>Page coming soon</span></div>
+    </article>
+    <article class="card" data-cat="plugins">
+      <span class="sample">Sample</span>
+      <h3>Chat Formatter</h3>
+      <p>Change how player names and ranks look in chat.</p>
+      <div class="meta"><span>Plugin</span><span>Minecraft 1.20–1.21</span><span>Page coming soon</span></div>
+    </article>
+    <article class="card" data-cat="skripts">
+      <span class="sample">Sample</span>
+      <h3>Daily Rewards</h3>
+      <p>A Skript that gives players a reward once every 24 hours.</p>
+      <div class="meta"><span>Skript</span><span>Skript 2.9+</span><span>Page coming soon</span></div>
+    </article>
+    <article class="card" data-cat="skripts">
+      <span class="sample">Sample</span>
+      <h3>Custom Join Messages</h3>
+      <p>Show a different welcome message for new and returning players.</p>
+      <div class="meta"><span>Skript</span><span>Skript 2.9+</span><span>Page coming soon</span></div>
+    </article>
+    <article class="card" data-cat="ffa">
+      <span class="sample">Sample</span>
+      <h3>Floating Islands</h3>
+      <p>A compact FFA arena with islands, bridges and a central fight zone.</p>
+      <div class="meta"><span>FFA map</span><span>Minecraft 1.21.x</span><span>Page coming soon</span></div>
+    </article>
+    <article class="card" data-cat="guides">
+      <span class="sample">Sample</span>
+      <h3>Set up a Paper server</h3>
+      <p>A step-by-step guide to running your first Paper server for friends.</p>
+      <div class="meta"><span>Guide</span><span>Beginner</span><span>Page coming soon</span></div>
+    </article>
+  </section>
+
+  <p class="empty" id="empty">No results. Try a different word or choose another category.</p>
+</main>
+
+<footer>
+  <div class="wrap">Server Shelf is a free community library for Minecraft server owners. Not affiliated with Mojang or Microsoft.</div>
+</footer>
+
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
+  var input = document.getElementById('q');
+  var empty = document.getElementById('empty');
+  var category = 'all';
+
+  function update() {
+    var term = input.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var matchCat = category === 'all' || card.getAttribute('data-cat') === category;
+      var matchText = !term || card.textContent.toLowerCase().indexOf(term) !== -1;
+      var show = matchCat && matchText;
+      card.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  }
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      category = btn.getAttribute('data-cat');
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      update();
+    });
+  });
+  input.addEventListener('input', update);
+})();
+</script>
+</body>
+</html>
