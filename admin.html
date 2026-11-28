@@ -68,6 +68,7 @@ h1{margin:32px 0 6px;font-size:1.8rem}
       <button type="button" class="btn" data-status="pending" aria-pressed="true">Pending <span></span></button>
       <button type="button" class="btn" data-status="approved" aria-pressed="false">Approved <span></span></button>
       <button type="button" class="btn" data-status="rejected" aria-pressed="false">Rejected <span></span></button>
+      <button type="button" class="btn" data-status="reports" aria-pressed="false">Reports <span></span></button>
     </div>
     <div id="list"></div>
   </div>
@@ -85,6 +86,8 @@ h1{margin:32px 0 6px;font-size:1.8rem}
   var current = 'pending';
   var all = [];
   var names = {};
+  var reports = [];
+  var reasons = { malware: 'Malware or harmful', stolen: 'Stolen work', misleading: 'Misleading', broken: 'Does not work', other: 'Other' };
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -97,7 +100,10 @@ h1{margin:32px 0 6px;font-size:1.8rem}
   function counts() {
     tabs.forEach(function (t) {
       var st = t.getAttribute('data-status');
-      t.querySelector('span').textContent = '(' + all.filter(function (x) { return x.status === st; }).length + ')';
+      var n = st === 'reports'
+        ? reports.filter(function (x) { return x.status === 'open'; }).length
+        : all.filter(function (x) { return x.status === st; }).length;
+      t.querySelector('span').textContent = '(' + n + ')';
     });
   }
 
@@ -116,8 +122,85 @@ h1{margin:32px 0 6px;font-size:1.8rem}
     });
   }
 
+  function reportAction(btns, msg, run) {
+    btns.forEach(function (b) { b.disabled = true; });
+    msg.textContent = 'Saving...';
+    run().then(function (r) {
+      if (r.error || !r.data || !r.data.length) throw new Error(r.error ? r.error.message : 'You may not have permission.');
+      counts();
+      renderReports();
+    }).catch(function (e) {
+      btns.forEach(function (b) { b.disabled = false; });
+      msg.textContent = 'Could not save. ' + e.message;
+    });
+  }
+
+  function renderReports() {
+    list.textContent = '';
+    if (!reports.length) { list.appendChild(el('p', 'state', 'No reports.')); return; }
+    var sorted = reports.slice().sort(function (x, y) {
+      return ((x.status === 'open' ? 0 : 1) - (y.status === 'open' ? 0 : 1)) || (new Date(y.created_at) - new Date(x.created_at));
+    });
+    sorted.forEach(function (rp) {
+      var res = rp.resources || {};
+      var card = el('article', 'item');
+      card.appendChild(el('span', 'kind', reasons[rp.reason] || rp.reason));
+      card.appendChild(el('h2', '', res.title || 'Listing no longer exists'));
+      card.appendChild(el('p', 'meta', 'Reported by ' + (names[rp.reporter_id] || 'an account') + '  |  ' + new Date(rp.created_at).toLocaleString() + '  |  Report: ' + rp.status + '  |  Listing: ' + (res.status || 'gone')));
+      if (rp.details) card.appendChild(el('div', 'desc', rp.details));
+      var msg = el('p', 'msg');
+      var actions = el('div', 'actions');
+      var btns = [];
+      if (res.title) {
+        var link = el('a', 'btn', 'Open listing');
+        link.href = 'resource.html?id=' + encodeURIComponent(rp.resource_id);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        actions.appendChild(link);
+      }
+      function simple(status) {
+        return function () {
+          return sb.from('reports').update({ status: status }).eq('id', rp.id).select('id').then(function (r) {
+            if (!r.error && r.data && r.data.length) rp.status = status;
+            return r;
+          });
+        };
+      }
+      function takedown() {
+        return sb.from('resources').update({ status: 'rejected' }).eq('id', rp.resource_id).select('id').then(function (r) {
+          if (r.error || !r.data || !r.data.length) return r;
+          var it = all.filter(function (x) { return x.id === rp.resource_id; })[0];
+          if (it) it.status = 'rejected';
+          if (rp.resources) rp.resources.status = 'rejected';
+          return sb.from('reports').update({ status: 'resolved' }).eq('id', rp.id).select('id').then(function (r2) {
+            if (!r2.error && r2.data && r2.data.length) rp.status = 'resolved';
+            return r2;
+          });
+        });
+      }
+      function add(label, cls, run) {
+        var b = el('button', 'btn ' + cls, label);
+        b.type = 'button';
+        b.addEventListener('click', function () { reportAction(btns, msg, run); });
+        btns.push(b);
+        actions.appendChild(b);
+      }
+      if (rp.status === 'open') {
+        if (res.status === 'approved') add('Take listing down', 'bad', takedown);
+        add('Mark resolved', 'good', simple('resolved'));
+        add('Dismiss', '', simple('dismissed'));
+      } else {
+        add('Reopen', '', simple('open'));
+      }
+      card.appendChild(actions);
+      card.appendChild(msg);
+      list.appendChild(card);
+    });
+  }
+
   function render() {
     list.textContent = '';
+    if (current === 'reports') { renderReports(); return; }
     var shown = all.filter(function (x) { return x.status === current; });
     if (!shown.length) { list.appendChild(el('p', 'state', 'Nothing here.')); return; }
     shown.forEach(function (item) {
@@ -189,6 +272,15 @@ h1{margin:32px 0 6px;font-size:1.8rem}
           var next = ids.length ? sb.from('profiles').select('id,username').in('id', ids) : Promise.resolve({ data: [] });
           return next.then(function (p) {
             (p.data || []).forEach(function (row) { names[row.id] = row.username; });
+            return sb.from('reports').select('id,resource_id,reporter_id,reason,details,status,created_at,resources(title,status)')
+              .order('created_at', { ascending: false }).then(function (rr) {
+                reports = rr.data || [];
+                var rids = reports.map(function (x) { return x.reporter_id; })
+                  .filter(function (v, i, arr) { return arr.indexOf(v) === i && !names[v]; });
+                return rids.length ? sb.from('profiles').select('id,username').in('id', rids) : { data: [] };
+              });
+          }).then(function (p2) {
+            (p2.data || []).forEach(function (row) { names[row.id] = row.username; });
             state.hidden = true;
             panel.hidden = false;
             counts();
