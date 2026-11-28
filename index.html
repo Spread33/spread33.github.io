@@ -73,12 +73,12 @@ dialog p{margin:0 0 20px;color:var(--muted)}
 dialog label{display:block;margin:0 0 14px;font-size:.9rem;color:var(--muted)}
 dialog input{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
 dialog input:focus{border-color:var(--sand)}
-#auth-msg{min-height:1.4em;margin:0 0 12px;font-size:.9rem;color:var(--sand)}
+#auth-msg,#name-msg{min-height:1.4em;margin:0 0 12px;font-size:.9rem;color:var(--sand)}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--sand);text-decoration:underline;cursor:pointer}
 .dlg-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .dlg-actions{margin-bottom:6px}
 #dlg-close{margin-top:22px;background:transparent;border-color:var(--line)}
-#authform:not([hidden])~#dlg-close{display:block;width:100%;padding-top:10px;padding-bottom:10px;border-top:1px solid var(--line);border-radius:10px}
+#authform:not([hidden])~#dlg-close,#nameform:not([hidden])~#dlg-close{display:block;width:100%;padding-top:10px;padding-bottom:10px;border-top:1px solid var(--line);border-radius:10px}
 
 /* library */
 .fgroup{margin-top:8px}
@@ -289,6 +289,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   <h2 id="dlg-title"></h2>
   <p id="dlg-text"></p>
   <form id="authform" hidden>
+    <label id="auth-name-wrap" hidden>Username<input type="text" id="auth-name" maxlength="20" autocomplete="username" pattern="[A-Za-z0-9_\-]{3,20}" title="3 to 20 letters, numbers, _ or -"></label>
     <label>Email<input type="email" id="auth-email" autocomplete="email" required></label>
     <label>Password<input type="password" id="auth-pass" minlength="8" required></label>
     <p id="auth-msg" role="status"></p>
@@ -296,6 +297,11 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       <button type="submit" class="nb primary" id="auth-submit">Log in</button>
       <button type="button" class="linkbtn" id="auth-swap"></button>
     </div>
+  </form>
+  <form id="nameform" hidden>
+    <label>Username<input type="text" id="name-input" maxlength="20" autocomplete="username" pattern="[A-Za-z0-9_\-]{3,20}" title="3 to 20 letters, numbers, _ or -" required></label>
+    <p id="name-msg" role="status"></p>
+    <button type="submit" class="nb primary" id="name-submit">Save username</button>
   </form>
   <button type="button" class="nb" id="dlg-close">Close</button>
 </dialog>
@@ -377,6 +383,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { sb = null; }
   var user = null;
   var mode = 'login';
+  var prompted = false;
 
   var dlg = document.getElementById('dlg');
   var form = document.getElementById('authform');
@@ -386,12 +393,32 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   var submitBtn = document.getElementById('auth-submit');
   var swapBtn = document.getElementById('auth-swap');
   var keys = ['login', 'signup', 'upload'];
+  var nameForm = document.getElementById('nameform');
+  var nameMsg = document.getElementById('name-msg');
+
+  function nameOf(u) { var m = u && u.user_metadata; return (m && m.username) || ''; }
+
+  function showNameForm() {
+    form.hidden = true;
+    nameForm.hidden = false;
+    nameMsg.textContent = '';
+    titleEl.textContent = 'Choose a username';
+    textEl.textContent = 'This is the name shown on your account and your uploads. Pick one you are happy to make public.';
+    showDialog();
+  }
+
+  function maybePromptName() {
+    if (user && !nameOf(user) && !prompted) { prompted = true; showNameForm(); }
+  }
 
   function showDialog() { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } }
 
   function setMode(m, heading) {
     mode = m;
     msg.textContent = '';
+    nameForm.hidden = true;
+    document.getElementById('auth-name-wrap').hidden = m !== 'signup';
+    document.getElementById('auth-name').required = m === 'signup';
     form.hidden = false;
     titleEl.textContent = heading || (m === 'login' ? 'Log in' : 'Sign up');
     textEl.textContent = m === 'login' ? 'Log in to your Arenix account.' : 'Make a free account to upload resources. Downloads never need an account.';
@@ -402,6 +429,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
 
   function showInfo(heading, text) {
     form.hidden = true;
+    nameForm.hidden = true;
     titleEl.textContent = heading;
     textEl.textContent = text;
   }
@@ -409,7 +437,8 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   function openDialog(kind) {
     if (keys.indexOf(kind) === -1) return;
     if (!sb) { showInfo('Accounts unavailable', 'Accounts could not load right now. Please refresh the page and try again.'); showDialog(); return; }
-    if (user && kind !== 'upload') { showInfo('You are logged in', 'Signed in as ' + user.email + '.'); showDialog(); return; }
+    if (user && !nameOf(user)) { showNameForm(); return; }
+    if (user && kind !== 'upload') { showInfo('You are logged in', 'Signed in as ' + nameOf(user) + '.'); showDialog(); return; }
     if (kind === 'upload') {
       if (user) showInfo('Upload a resource', 'Uploads are coming soon. Every upload will be checked before it appears on the site.');
       else setMode('login', 'Log in to upload');
@@ -424,12 +453,12 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     document.getElementById('btn-logout').hidden = out;
     var who = document.getElementById('who');
     who.hidden = out;
-    who.textContent = out ? '' : user.email;
+    who.textContent = out ? '' : (nameOf(user) || 'Account');
   }
 
   if (sb) {
-    sb.auth.getSession().then(function (r) { user = r.data && r.data.session ? r.data.session.user : null; renderUser(); });
-    sb.auth.onAuthStateChange(function (event, session) { user = session ? session.user : null; renderUser(); });
+    sb.auth.getSession().then(function (r) { user = r.data && r.data.session ? r.data.session.user : null; renderUser(); maybePromptName(); });
+    sb.auth.onAuthStateChange(function (event, session) { user = session ? session.user : null; renderUser(); maybePromptName(); });
   }
 
   form.addEventListener('submit', function (e) {
@@ -440,7 +469,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     submitBtn.disabled = true;
     var req = mode === 'login'
       ? sb.auth.signInWithPassword({ email: email, password: pass })
-      : sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + '/' } });
+      : sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + '/', data: { username: document.getElementById('auth-name').value.trim() } } });
     req.then(function (r) {
       submitBtn.disabled = false;
       if (r.error) { msg.textContent = r.error.message; return; }
@@ -452,6 +481,19 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       submitBtn.disabled = false;
       msg.textContent = 'Something went wrong. Please try again.';
     });
+  });
+
+  nameForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = document.getElementById('name-input').value.trim();
+    nameMsg.textContent = 'Please wait...';
+    sb.auth.updateUser({ data: { username: n } }).then(function (r) {
+      if (r.error) { nameMsg.textContent = r.error.message; return; }
+      if (r.data && r.data.user) user = r.data.user;
+      renderUser();
+      nameForm.reset();
+      dlg.close();
+    }).catch(function () { nameMsg.textContent = 'Something went wrong. Please try again.'; });
   });
 
   swapBtn.addEventListener('click', function () { setMode(mode === 'login' ? 'signup' : 'login'); });
