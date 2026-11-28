@@ -41,6 +41,9 @@ h1{margin:12px 0 12px;font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.15;lett
 .btn{display:inline-block;padding:13px 24px;background:var(--sand);color:#161a2c;font:inherit;font-weight:700;border:0;border-radius:12px;cursor:pointer}
 .btn:hover{background:#f7e3bd}
 .btn[disabled]{opacity:.6;cursor:wait}
+.warnbox{margin:0 0 16px;padding:14px 16px;border:1px solid #d98a7c;border-radius:12px;background:rgba(217,138,124,.08);color:#f0c4bb}
+.warnbox label{display:flex;gap:10px;align-items:flex-start;margin-top:10px;color:var(--text);cursor:pointer}
+.warnbox input{margin-top:5px;flex:none}
 .note{margin:14px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.9rem}
 #dl-msg{margin:10px 0 0;color:var(--sand);min-height:1.4em}
 h2{margin:48px 0 12px;font-size:1.5rem}
@@ -64,6 +67,10 @@ footer a{color:var(--muted)}
     <h1 id="title"></h1>
     <p class="lead" id="summary"></p>
     <dl class="facts" id="facts"></dl>
+    <div class="warnbox" id="jarwarn" hidden>
+      <strong>Not reviewed.</strong> This is a .jar file. Arenix does not review .jar files, because they cannot be checked reliably. Download and run it at your own risk, and test it on a throwaway server first.
+      <label><input type="checkbox" id="jarok"><span>I understand and want to download it.</span></label>
+    </div>
     <button type="button" class="btn" id="dl">Download</button>
     <p id="dl-msg" role="status"></p>
     <p class="note">This is a community upload. Uploads are reviewed before they appear, but you should still back up your server and scan any file before you run it.</p>
@@ -125,16 +132,20 @@ footer a{color:var(--muted)}
       var btn = document.getElementById('dl');
       var msg = document.getElementById('dl-msg');
       if (!d.file_path) { btn.hidden = true; return; }
+      var jar = /\.jar$/i.test(d.file_path);
+      var chk = document.getElementById('jarok');
+      function setBtn() { btn.disabled = jar && !chk.checked; }
+      if (jar) { document.getElementById('jarwarn').hidden = false; btn.disabled = true; chk.addEventListener('change', setBtn); }
       btn.addEventListener('click', function () {
         btn.disabled = true;
         msg.textContent = 'Preparing your download...';
         var fileName = d.file_path.split('/').pop().replace(/^\d+-/, '');
         sb.storage.from('resource-files').createSignedUrl(d.file_path, 120, { download: fileName }).then(function (res) {
-          btn.disabled = false;
+          setBtn();
           if (res.error || !res.data) { msg.textContent = 'Sorry, the download is not available right now.'; return; }
           msg.textContent = '';
           window.location.href = res.data.signedUrl;
-        }).catch(function () { btn.disabled = false; msg.textContent = 'Sorry, the download is not available right now.'; });
+        }).catch(function () { setBtn(); msg.textContent = 'Sorry, the download is not available right now.'; });
       });
     }).catch(function () { fail('Could not load this resource. Please try again.'); });
 })();

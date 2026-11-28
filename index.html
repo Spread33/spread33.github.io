@@ -122,6 +122,7 @@ dialog input[type=file]{padding:9px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:auto;padding-top:12px;font-size:.85rem;color:var(--muted)}
 .ver{border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--text)}
 .sample{margin-left:auto}
+.card .warn{margin:0;padding:8px 10px;border:1px solid #d98a7c;border-radius:8px;background:rgba(217,138,124,.08);color:#f0c4bb;font-size:.85rem}
 .js .card{opacity:0;transform:translateY(16px)}
 .js .card.in{opacity:1;transform:none}
 .js .card.in:hover{transform:translateY(-4px)}
@@ -337,7 +338,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     </label>
     <label>Requires<input type="text" id="up-requires" maxlength="200" placeholder="For example: Skript, SkBee"></label>
     <label>Version of your resource<input type="text" id="up-version" maxlength="20" placeholder="1.0"></label>
-    <label>File<input type="file" id="up-file" accept=".sk,.jar,.zip" required><span class="hint">.sk, .jar or .zip, up to 20 MB.</span></label>
+    <label>File<input type="file" id="up-file" accept=".sk,.jar,.zip" required><span class="hint">.sk, .jar or .zip, up to 20 MB. A .jar file is shown with a warning that it was not reviewed.</span></label>
     <label class="agree"><input type="checkbox" id="up-agree" required><span>I made this, or I have permission to share it. I believe it is safe and contains no malware.</span></label>
     <p id="up-msg" role="status"></p>
     <button type="submit" class="nb primary" id="up-submit">Submit for review</button>
@@ -532,7 +533,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
 
   function loadResources() {
     var kinds = { plugins: 'Plugin', skripts: 'Skript', ffa: 'FFA map', guides: 'Guide' };
-    sb.from('resources').select('id,title,category,summary,mc_versions,requires,version,author_id')
+    sb.from('resources').select('id,title,category,summary,mc_versions,requires,version,author_id,file_path')
       .eq('status', 'approved').order('created_at', { ascending: false }).then(function (r) {
         if (r.error || !r.data || !r.data.length) return;
         var ids = r.data.map(function (x) { return x.author_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
@@ -553,6 +554,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
             h.appendChild(a);
             card.appendChild(h);
             card.appendChild(el('p', '', item.summary));
+            if (/\.jar$/i.test(item.file_path || '')) card.appendChild(el('p', 'warn', 'Not reviewed: .jar files cannot be checked reliably. Download at your own risk.'));
             var foot = el('div', 'foot');
             foot.appendChild(el('span', 'ver', (item.mc_versions && item.mc_versions.length) ? item.mc_versions.join(', ') : 'Version not listed'));
             if (item.requires) foot.appendChild(el('span', '', 'Needs ' + item.requires));

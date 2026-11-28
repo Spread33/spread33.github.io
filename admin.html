@@ -133,6 +133,7 @@ h1{margin:32px 0 6px;font-size:1.8rem}
       if (item.requires) bits.push('Requires ' + item.requires);
       if (item.version) bits.push('Version ' + item.version);
       if (bits.length) card.appendChild(el('p', 'meta', bits.join('  |  ')));
+      if (/\.jar$/i.test(item.file_path || '')) card.appendChild(el('p', 'meta', 'This is a .jar file. The site will show a "not reviewed" warning on it.'));
       if (item.description) card.appendChild(el('div', 'desc', item.description));
 
       var msg = el('p', 'msg');
