@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review uploads | Arenix</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
+<meta name="theme-color" content="#161a2c">
+<style>
+:root{--bg:#161a2c;--surface:#1f2438;--line:#323855;--text:#f2ead8;--muted:#a7a9bd;--sand:#f1d6a0;--c:#f1d6a0;--good:#8fb8a0;--bad:#d98a7c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--sand)}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--text);text-decoration:none}
+h1{margin:32px 0 6px;font-size:1.8rem}
+.sub{margin:0 0 20px;color:var(--muted)}
+.btn{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--sand)}
+.btn.good{background:var(--good);border-color:var(--good);color:#161a2c}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.tabs .btn[aria-pressed="true"]{background:var(--sand);border-color:var(--sand);color:#161a2c}
+.check{margin:0 0 24px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface)}
+.check summary{cursor:pointer;font-weight:600}
+.check ul{margin:10px 0 0;padding-left:1.2em;color:#d9d6e4;font-size:.93rem}
+.item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:18px;margin:0 0 16px}
+[data-cat="plugins"]{--c:#8fb3d9}
+[data-cat="skripts"]{--c:#e0b872}
+[data-cat="ffa"]{--c:#d98a7c}
+[data-cat="guides"]{--c:#8fb8a0}
+.kind{font-size:.88rem;font-weight:600;color:var(--c)}
+.item h2{margin:2px 0 4px;font-size:1.25rem;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.88rem;margin:0 0 10px;overflow-wrap:anywhere}
+.item p{margin:0 0 10px;overflow-wrap:anywhere}
+.desc{white-space:pre-wrap;max-height:180px;overflow:auto;padding:10px 12px;background:#12162a;border:1px solid var(--line);border-radius:8px;font-size:.92rem;color:#d9d6e4}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.msg{min-height:1.4em;color:var(--sand);margin:8px 0 0;font-size:.9rem}
+.state{margin:40px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./">Arenix</a><span class="sub" style="margin:0">Admin</span></div></header>
+
+<main class="wrap">
+  <h1>Review uploads</h1>
+  <p class="sub">Check each upload before you approve it. Nothing is public until you do.</p>
+  <p class="state" id="state">Loading...</p>
+
+  <div id="panel" hidden>
+    <details class="check">
+      <summary>Safety checklist before approving</summary>
+      <ul>
+        <li>Download the file and open it. A .sk Skript is plain text, so read through it.</li>
+        <li>Be suspicious of anything that runs console commands, gives operator rights, bans or kicks players, deletes files, or contacts a web address.</li>
+        <li>A .jar plugin can't be checked by reading it. Scan it at <a href="https://www.virustotal.com/" target="_blank" rel="noopener">virustotal.com</a> and test it on a throwaway server first.</li>
+        <li>Make sure the title, summary and description match what the file really does.</li>
+        <li>If you are not sure, leave it pending or reject it.</li>
+      </ul>
+    </details>
+    <div class="tabs" id="tabs">
+      <button type="button" class="btn" data-status="pending" aria-pressed="true">Pending <span></span></button>
+      <button type="button" class="btn" data-status="approved" aria-pressed="false">Approved <span></span></button>
+      <button type="button" class="btn" data-status="rejected" aria-pressed="false">Rejected <span></span></button>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://wufersnmctyoqjwwvpjl.supabase.co', 'sb_publishable_Htz4Q1pXFKHbnHz89feuJQ_JMrRSd-D');
+  var kinds = { plugins: 'Plugin', skripts: 'Skript', ffa: 'FFA map', guides: 'Guide' };
+  var state = document.getElementById('state');
+  var panel = document.getElementById('panel');
+  var list = document.getElementById('list');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('#tabs button'));
+  var current = 'pending';
+  var all = [];
+  var names = {};
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+  function say(text) { state.hidden = false; state.textContent = text; panel.hidden = true; }
+
+  function counts() {
+    tabs.forEach(function (t) {
+      var st = t.getAttribute('data-status');
+      t.querySelector('span').textContent = '(' + all.filter(function (x) { return x.status === st; }).length + ')';
+    });
+  }
+
+  function setStatus(item, status, btns, msg) {
+    btns.forEach(function (b) { b.disabled = true; });
+    msg.textContent = 'Saving...';
+    sb.from('resources').update({ status: status }).eq('id', item.id).select('id').then(function (r) {
+      if (r.error || !r.data || !r.data.length) {
+        btns.forEach(function (b) { b.disabled = false; });
+        msg.textContent = 'Could not change the status. ' + (r.error ? r.error.message : 'You may not have permission.');
+        return;
+      }
+      item.status = status;
+      counts();
+      render();
+    });
+  }
+
+  function render() {
+    list.textContent = '';
+    var shown = all.filter(function (x) { return x.status === current; });
+    if (!shown.length) { list.appendChild(el('p', 'state', 'Nothing here.')); return; }
+    shown.forEach(function (item) {
+      var card = el('article', 'item');
+      card.setAttribute('data-cat', item.category);
+      card.appendChild(el('span', 'kind', kinds[item.category] || 'Resource'));
+      card.appendChild(el('h2', '', item.title));
+      var who = names[item.author_id] || 'No username set';
+      card.appendChild(el('p', 'meta', 'By ' + who + '  |  Submitted ' + new Date(item.created_at).toLocaleString() + '  |  File: ' + (item.file_path ? item.file_path.split('/').pop().replace(/^\d+-/, '') : 'none')));
+      card.appendChild(el('p', '', item.summary));
+      var bits = [];
+      if (item.mc_versions && item.mc_versions.length) bits.push('Minecraft ' + item.mc_versions.join(', '));
+      if (item.requires) bits.push('Requires ' + item.requires);
+      if (item.version) bits.push('Version ' + item.version);
+      if (bits.length) card.appendChild(el('p', 'meta', bits.join('  |  ')));
+      if (item.description) card.appendChild(el('div', 'desc', item.description));
+
+      var msg = el('p', 'msg');
+      var actions = el('div', 'actions');
+      var btns = [];
+      if (item.file_path) {
+        var dl = el('button', 'btn', 'Download file to inspect');
+        dl.type = 'button';
+        dl.addEventListener('click', function () {
+          msg.textContent = 'Preparing download...';
+          sb.storage.from('resource-files').createSignedUrl(item.file_path, 120, { download: item.file_path.split('/').pop().replace(/^\d+-/, '') }).then(function (r) {
+            if (r.error || !r.data) { msg.textContent = 'Could not get the file.'; return; }
+            msg.textContent = '';
+            window.location.href = r.data.signedUrl;
+          });
+        });
+        actions.appendChild(dl);
+      }
+      function add(label, cls, status) {
+        var b = el('button', 'btn ' + cls, label);
+        b.type = 'button';
+        b.addEventListener('click', function () { setStatus(item, status, btns, msg); });
+        btns.push(b);
+        actions.appendChild(b);
+      }
+      if (item.status !== 'approved') add('Approve', 'good', 'approved');
+      if (item.status !== 'rejected') add('Reject', 'bad', 'rejected');
+      if (item.status !== 'pending') add('Move back to pending', '', 'pending');
+      card.appendChild(actions);
+      card.appendChild(msg);
+      list.appendChild(card);
+    });
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      current = t.getAttribute('data-status');
+      tabs.forEach(function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); });
+      render();
+    });
+  });
+
+  sb.auth.getSession().then(function (r) {
+    var session = r.data && r.data.session;
+    if (!session) { say('Log in on the home page first, then come back to this page.'); return; }
+    return sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle().then(function (a) {
+      if (a.error || !a.data) { say('This account does not have access to this page.'); return; }
+      return sb.from('resources').select('id,title,category,summary,description,mc_versions,requires,version,file_path,status,author_id,created_at')
+        .order('created_at', { ascending: true }).then(function (res) {
+          if (res.error) { say('Could not load uploads: ' + res.error.message); return; }
+          all = res.data || [];
+          var ids = all.map(function (x) { return x.author_id; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+          var next = ids.length ? sb.from('profiles').select('id,username').in('id', ids) : Promise.resolve({ data: [] });
+          return next.then(function (p) {
+            (p.data || []).forEach(function (row) { names[row.id] = row.username; });
+            state.hidden = true;
+            panel.hidden = false;
+            counts();
+            render();
+          });
+        });
+    });
+  }).catch(function () { say('Something went wrong loading this page. Please refresh.'); });
+})();
+</script>
+</body>
+</html>
