@@ -75,6 +75,7 @@ dialog p{margin:0 0 20px;color:var(--muted)}
 dialog label{display:block;margin:0 0 14px;font-size:.9rem;color:var(--muted)}
 dialog input{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
 dialog input:focus{border-color:var(--sand)}
+#captcha{margin:0 0 12px}
 #auth-msg,#name-msg,#up-msg{min-height:1.4em;margin:0 0 12px;font-size:.9rem;color:var(--sand)}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--sand);text-decoration:underline;cursor:pointer}
 .dlg-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -304,6 +305,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     <label id="auth-name-wrap" hidden>Username<input type="text" id="auth-name" maxlength="20" autocomplete="username" pattern="[A-Za-z0-9_\-]{3,20}" title="3 to 20 letters, numbers, _ or -"></label>
     <label>Email<input type="email" id="auth-email" autocomplete="email" required></label>
     <label>Password<input type="password" id="auth-pass" minlength="8" required></label>
+    <div id="captcha"></div>
     <p id="auth-msg" role="status"></p>
     <div class="dlg-actions">
       <button type="submit" class="nb primary" id="auth-submit">Log in</button>
@@ -346,6 +348,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   <button type="button" class="nb" id="dlg-close">Close</button>
 </dialog>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
 <script>
 (function () {
@@ -433,6 +436,29 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   var user = null;
   var mode = 'login';
   var prompted = false;
+  var captchaToken = '';
+  var widgetId = null;
+  var captchaTries = 0;
+
+  function ensureCaptcha() {
+    if (widgetId !== null) return;
+    if (!window.turnstile) {
+      if (captchaTries++ < 25) setTimeout(ensureCaptcha, 300);
+      return;
+    }
+    widgetId = window.turnstile.render('#captcha', {
+      sitekey: '0x4AAAAAAGXVznx9pMDg4I8V',
+      theme: 'dark',
+      callback: function (t) { captchaToken = t; },
+      'expired-callback': function () { captchaToken = ''; },
+      'error-callback': function () { captchaToken = ''; }
+    });
+  }
+
+  function resetCaptcha() {
+    captchaToken = '';
+    if (widgetId !== null && window.turnstile) window.turnstile.reset(widgetId);
+  }
 
   var dlg = document.getElementById('dlg');
   var form = document.getElementById('authform');
@@ -491,6 +517,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     submitBtn.textContent = m === 'login' ? 'Log in' : 'Create account';
     swapBtn.textContent = m === 'login' ? 'Need an account? Sign up' : 'Have an account? Log in';
     document.getElementById('auth-pass').setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
+    ensureCaptcha();
   }
 
   function showInfo(heading, text) {
@@ -577,12 +604,14 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     e.preventDefault();
     var email = document.getElementById('auth-email').value.trim();
     var pass = document.getElementById('auth-pass').value;
+    if (widgetId !== null && !captchaToken) { msg.textContent = 'Please wait for the security check above to finish.'; return; }
     msg.textContent = 'Please wait...';
     submitBtn.disabled = true;
     var req = mode === 'login'
-      ? sb.auth.signInWithPassword({ email: email, password: pass })
-      : sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + '/', data: { username: document.getElementById('auth-name').value.trim() } } });
+      ? sb.auth.signInWithPassword({ email: email, password: pass, options: { captchaToken: captchaToken } })
+      : sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + '/', captchaToken: captchaToken, data: { username: document.getElementById('auth-name').value.trim() } } });
     req.then(function (r) {
+      resetCaptcha();
       submitBtn.disabled = false;
       if (r.error) { msg.textContent = r.error.message; return; }
       if (r.data && r.data.session) { form.reset(); dlg.close(); return; }
@@ -590,6 +619,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       titleEl.textContent = 'Check your email';
       textEl.textContent = 'We sent a confirmation link to ' + email + '. Open it, then come back and log in.';
     }).catch(function () {
+      resetCaptcha();
       submitBtn.disabled = false;
       msg.textContent = 'Something went wrong. Please try again.';
     });
