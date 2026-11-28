@@ -67,6 +67,16 @@ dialog::backdrop{background:rgba(10,12,24,.72)}
 dialog h2{margin:0 0 8px;font-size:1.4rem}
 dialog p{margin:0 0 20px;color:var(--muted)}
 @media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.topbar{gap:8px}}
+@media (max-width:480px){.who{display:none!important}}
+[hidden]{display:none!important}
+.who{align-self:center;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem;color:var(--text);text-shadow:0 1px 6px rgba(10,12,24,.7)}
+dialog label{display:block;margin:0 0 14px;font-size:.9rem;color:var(--muted)}
+dialog input{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
+dialog input:focus{border-color:var(--sand)}
+#auth-msg{min-height:1.4em;margin:0 0 12px;font-size:.9rem;color:var(--sand)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--sand);text-decoration:underline;cursor:pointer}
+.dlg-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+
 /* library */
 .fgroup{margin-top:8px}
 .fl-label{margin:0 0 8px;color:var(--muted);font-size:.85rem}
@@ -152,8 +162,10 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   </svg>
   <div class="wrap">
     <div class="topbar">
-      <button type="button" class="nb" data-dialog="login">Log in</button>
-      <button type="button" class="nb" data-dialog="signup">Sign up</button>
+      <span class="who" id="who" hidden></span>
+      <button type="button" class="nb" id="btn-login" data-dialog="login">Log in</button>
+      <button type="button" class="nb" id="btn-signup" data-dialog="signup">Sign up</button>
+      <button type="button" class="nb" id="btn-logout" hidden>Log out</button>
       <button type="button" class="nb primary" data-dialog="upload">Upload</button>
     </div>
     <h1><span class="wm">Arenix</span><span class="sub">Resources for building Minecraft servers</span></h1>
@@ -273,9 +285,19 @@ footer a:hover{color:var(--sand);text-decoration:underline}
 <dialog id="dlg" aria-labelledby="dlg-title">
   <h2 id="dlg-title"></h2>
   <p id="dlg-text"></p>
-  <button type="button" class="nb primary" id="dlg-close">Got it</button>
+  <form id="authform" hidden>
+    <label>Email<input type="email" id="auth-email" autocomplete="email" required></label>
+    <label>Password<input type="password" id="auth-pass" minlength="8" required></label>
+    <p id="auth-msg" role="status"></p>
+    <div class="dlg-actions">
+      <button type="submit" class="nb primary" id="auth-submit">Log in</button>
+      <button type="button" class="linkbtn" id="auth-swap"></button>
+    </div>
+  </form>
+  <button type="button" class="nb primary" id="dlg-close">Close</button>
 </dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
 <script>
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
@@ -346,25 +368,98 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   });
   input.addEventListener('input', update);
 
+  var SUPABASE_URL = 'https://wufersnmctyoqjwwvpjl.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_Htz4Q1pXFKHbnHz89feuJQ_JMrRSd-D';
+  var sb = null;
+  try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { sb = null; }
+  var user = null;
+  var mode = 'login';
+
   var dlg = document.getElementById('dlg');
-  var texts = {
-    login: ['Log in', 'Accounts are coming soon. You will not need an account to browse or download anything.'],
-    signup: ['Sign up', 'Accounts are coming soon. You will need one to upload resources, but downloads will not need an account.'],
-    upload: ['Upload a resource', 'Uploads are coming soon. You will need an account to upload, and every upload will be checked before it appears on the site.']
-  };
-  function openDialog(kind) {
-    if (!texts[kind]) return;
-    document.getElementById('dlg-title').textContent = texts[kind][0];
-    document.getElementById('dlg-text').textContent = texts[kind][1];
-    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else { alert(texts[kind][0] + ': ' + texts[kind][1]); }
+  var form = document.getElementById('authform');
+  var msg = document.getElementById('auth-msg');
+  var titleEl = document.getElementById('dlg-title');
+  var textEl = document.getElementById('dlg-text');
+  var submitBtn = document.getElementById('auth-submit');
+  var swapBtn = document.getElementById('auth-swap');
+  var keys = ['login', 'signup', 'upload'];
+
+  function showDialog() { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } }
+
+  function setMode(m, heading) {
+    mode = m;
+    msg.textContent = '';
+    form.hidden = false;
+    titleEl.textContent = heading || (m === 'login' ? 'Log in' : 'Sign up');
+    textEl.textContent = m === 'login' ? 'Log in to your Arenix account.' : 'Make a free account to upload resources. Downloads never need an account.';
+    submitBtn.textContent = m === 'login' ? 'Log in' : 'Create account';
+    swapBtn.textContent = m === 'login' ? 'Need an account? Sign up' : 'Have an account? Log in';
+    document.getElementById('auth-pass').setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
   }
+
+  function showInfo(heading, text) {
+    form.hidden = true;
+    titleEl.textContent = heading;
+    textEl.textContent = text;
+  }
+
+  function openDialog(kind) {
+    if (keys.indexOf(kind) === -1) return;
+    if (!sb) { showInfo('Accounts unavailable', 'Accounts could not load right now. Please refresh the page and try again.'); showDialog(); return; }
+    if (user && kind !== 'upload') { showInfo('You are logged in', 'Signed in as ' + user.email + '.'); showDialog(); return; }
+    if (kind === 'upload') {
+      if (user) showInfo('Upload a resource', 'Uploads are coming soon. Every upload will be checked before it appears on the site.');
+      else setMode('login', 'Log in to upload');
+    } else setMode(kind);
+    showDialog();
+  }
+
+  function renderUser() {
+    var out = !user;
+    document.getElementById('btn-login').hidden = !out;
+    document.getElementById('btn-signup').hidden = !out;
+    document.getElementById('btn-logout').hidden = out;
+    var who = document.getElementById('who');
+    who.hidden = out;
+    who.textContent = out ? '' : user.email;
+  }
+
+  if (sb) {
+    sb.auth.getSession().then(function (r) { user = r.data && r.data.session ? r.data.session.user : null; renderUser(); });
+    sb.auth.onAuthStateChange(function (event, session) { user = session ? session.user : null; renderUser(); });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('auth-email').value.trim();
+    var pass = document.getElementById('auth-pass').value;
+    msg.textContent = 'Please wait...';
+    submitBtn.disabled = true;
+    var req = mode === 'login'
+      ? sb.auth.signInWithPassword({ email: email, password: pass })
+      : sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + '/' } });
+    req.then(function (r) {
+      submitBtn.disabled = false;
+      if (r.error) { msg.textContent = r.error.message; return; }
+      if (r.data && r.data.session) { form.reset(); dlg.close(); return; }
+      form.hidden = true;
+      titleEl.textContent = 'Check your email';
+      textEl.textContent = 'We sent a confirmation link to ' + email + '. Open it, then come back and log in.';
+    }).catch(function () {
+      submitBtn.disabled = false;
+      msg.textContent = 'Something went wrong. Please try again.';
+    });
+  });
+
+  swapBtn.addEventListener('click', function () { setMode(mode === 'login' ? 'signup' : 'login'); });
+  document.getElementById('btn-logout').addEventListener('click', function () { if (sb) sb.auth.signOut(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-dialog]'), function (b) {
     b.addEventListener('click', function () { openDialog(b.getAttribute('data-dialog')); });
   });
   document.getElementById('dlg-close').addEventListener('click', function () { dlg.close(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('close', function () {
-    if (texts[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+    if (keys.indexOf(location.hash.slice(1)) !== -1) history.replaceState(null, '', location.pathname + location.search);
   });
   function fromHash() { openDialog(location.hash.slice(1)); }
   window.addEventListener('hashchange', fromHash);
