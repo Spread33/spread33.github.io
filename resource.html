@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resource | Arenix</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#161a2c">
+<style>
+:root{--bg:#161a2c;--surface:#1f2438;--line:#323855;--text:#f2ead8;--muted:#a7a9bd;--sand:#f1d6a0;--c:#f1d6a0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--sand)}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--text);text-decoration:none}
+.navb{display:flex;gap:10px}
+.nb{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;line-height:1.4;cursor:pointer}
+.nb:hover{border-color:var(--sand)}
+.nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+@media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.navb{gap:8px}}
+.crumbs{margin:28px 0 0;font-size:.9rem;color:var(--muted)}
+.crumbs a{color:var(--muted)}
+[data-cat="plugins"]{--c:#8fb3d9}
+[data-cat="skripts"]{--c:#e0b872}
+[data-cat="ffa"]{--c:#d98a7c}
+[data-cat="guides"]{--c:#8fb8a0}
+.kind{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--c)}
+.kind::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);transform:rotate(45deg)}
+h1{margin:12px 0 12px;font-size:clamp(1.9rem,5.5vw,2.7rem);line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.lead{margin:0 0 24px;color:#d9d6e4;font-size:1.1rem;max-width:60ch;overflow-wrap:anywhere}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:0 0 24px;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.facts dt{font-size:.82rem;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.btn{display:inline-block;padding:13px 24px;background:var(--sand);color:#161a2c;font:inherit;font-weight:700;border:0;border-radius:12px;cursor:pointer}
+.btn:hover{background:#f7e3bd}
+.btn[disabled]{opacity:.6;cursor:wait}
+.note{margin:14px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.9rem}
+#dl-msg{margin:10px 0 0;color:var(--sand);min-height:1.4em}
+h2{margin:48px 0 12px;font-size:1.5rem}
+.desc{white-space:pre-wrap;color:#d9d6e4;overflow-wrap:anywhere}
+.state{margin:48px 0;color:var(--muted)}
+footer{margin-top:72px;border-top:1px solid var(--line);background:#12162a;padding:32px 0;color:var(--muted);font-size:.9rem}
+footer a{color:var(--muted)}
+.fl{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./">Arenix</a>
+  <div class="navb"><a class="nb" href="./#login">Log in</a><a class="nb" href="./#signup">Sign up</a><a class="nb primary" href="./#upload">Upload</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="./">Arenix</a> / <a href="./#library">Library</a> / <span id="crumb">Resource</span></p>
+  <p class="state" id="state">Loading...</p>
+  <article id="res" hidden>
+    <span class="kind" id="kind"></span>
+    <h1 id="title"></h1>
+    <p class="lead" id="summary"></p>
+    <dl class="facts" id="facts"></dl>
+    <button type="button" class="btn" id="dl">Download</button>
+    <p id="dl-msg" role="status"></p>
+    <p class="note">This is a community upload. Uploads are reviewed before they appear, but you should still back up your server and scan any file before you run it.</p>
+    <div id="descwrap" hidden>
+      <h2>Description</h2>
+      <p class="desc" id="desc"></p>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fl"><a href="./">Home</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#takedown">Report this resource</a><a href="legal.html#disclaimer">Disclaimer</a></div>
+    © 2026 Arenix. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://wufersnmctyoqjwwvpjl.supabase.co', 'sb_publishable_Htz4Q1pXFKHbnHz89feuJQ_JMrRSd-D');
+  var kinds = { plugins: 'Plugin', skripts: 'Skript', ffa: 'FFA map', guides: 'Guide' };
+  var state = document.getElementById('state');
+  var id = new URLSearchParams(location.search).get('id');
+
+  function fail(text) { state.textContent = text; state.hidden = false; }
+
+  if (!id) { fail('No resource was chosen. Go back to the library and pick one.'); return; }
+
+  function fact(label, value) {
+    var wrap = document.createElement('div');
+    var dt = document.createElement('dt'); dt.textContent = label;
+    var dd = document.createElement('dd'); dd.textContent = value;
+    wrap.appendChild(dt); wrap.appendChild(dd);
+    document.getElementById('facts').appendChild(wrap);
+  }
+
+  sb.from('resources').select('id,title,category,summary,description,mc_versions,requires,version,file_path,author_id')
+    .eq('id', id).eq('status', 'approved').maybeSingle().then(function (r) {
+      if (r.error || !r.data) { fail('This resource could not be found. It may not be approved yet.'); return; }
+      var d = r.data;
+      document.title = d.title + ' | Arenix';
+      document.getElementById('crumb').textContent = d.title;
+      var article = document.getElementById('res');
+      article.setAttribute('data-cat', d.category);
+      document.getElementById('kind').textContent = kinds[d.category] || 'Resource';
+      document.getElementById('title').textContent = d.title;
+      document.getElementById('summary').textContent = d.summary;
+      if (d.requires) fact('Requires', d.requires);
+      fact('Minecraft version', d.mc_versions && d.mc_versions.length ? d.mc_versions.join(', ') : 'Not listed');
+      if (d.version) fact('Version', d.version);
+      if (d.description) { document.getElementById('desc').textContent = d.description; document.getElementById('descwrap').hidden = false; }
+      sb.from('profiles').select('username').eq('id', d.author_id).maybeSingle().then(function (p) {
+        if (p.data && p.data.username) fact('Author', p.data.username);
+      });
+      state.hidden = true;
+      article.hidden = false;
+
+      var btn = document.getElementById('dl');
+      var msg = document.getElementById('dl-msg');
+      if (!d.file_path) { btn.hidden = true; return; }
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        msg.textContent = 'Preparing your download...';
+        var fileName = d.file_path.split('/').pop().replace(/^\d+-/, '');
+        sb.storage.from('resource-files').createSignedUrl(d.file_path, 120, { download: fileName }).then(function (res) {
+          btn.disabled = false;
+          if (res.error || !res.data) { msg.textContent = 'Sorry, the download is not available right now.'; return; }
+          msg.textContent = '';
+          window.location.href = res.data.signedUrl;
+        }).catch(function () { btn.disabled = false; msg.textContent = 'Sorry, the download is not available right now.'; });
+      });
+    }).catch(function () { fail('Could not load this resource. Please try again.'); });
+})();
+</script>
+</body>
+</html>
