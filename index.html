@@ -57,6 +57,16 @@ h1{margin:0}
 .c3{animation-duration:60s;animation-delay:-35s}
 @keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(70px)}}
 
+.topbar{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:flex-end;gap:10px;z-index:3}
+.nb{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid rgba(242,234,216,.35);background:rgba(22,26,44,.55);color:var(--text);cursor:pointer;text-decoration:none;line-height:1.4}
+.nb:hover{border-color:var(--sand)}
+.nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+.nb.primary:hover{background:#f7e3bd}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:420px;width:calc(100% - 40px)}
+dialog::backdrop{background:rgba(10,12,24,.72)}
+dialog h2{margin:0 0 8px;font-size:1.4rem}
+dialog p{margin:0 0 20px;color:var(--muted)}
+@media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.topbar{gap:8px}}
 /* library */
 .fgroup{margin-top:8px}
 .fl-label{margin:0 0 8px;color:var(--muted);font-size:.85rem}
@@ -141,6 +151,11 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     <g class="float f3"><use href="#isl" transform="translate(960 390) scale(1)"/></g>
   </svg>
   <div class="wrap">
+    <div class="topbar">
+      <button type="button" class="nb" data-dialog="login">Log in</button>
+      <button type="button" class="nb" data-dialog="signup">Sign up</button>
+      <button type="button" class="nb primary" data-dialog="upload">Upload</button>
+    </div>
     <h1><span class="wm">Arenix</span><span class="sub">Resources for building Minecraft servers</span></h1>
     <label for="q" style="position:absolute;left:-9999px">Search resources</label>
     <input id="q" class="search" type="search" placeholder="Search plugins, Skripts, FFA maps, guides" autocomplete="off">
@@ -255,6 +270,12 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   </div>
 </footer>
 
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <h2 id="dlg-title"></h2>
+  <p id="dlg-text"></p>
+  <button type="button" class="nb primary" id="dlg-close">Got it</button>
+</dialog>
+
 <script>
 (function () {
   var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
@@ -324,6 +345,30 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     a.addEventListener('click', function () { setCategory(a.getAttribute('data-go')); });
   });
   input.addEventListener('input', update);
+
+  var dlg = document.getElementById('dlg');
+  var texts = {
+    login: ['Log in', 'Accounts are coming soon. You will not need an account to browse or download anything.'],
+    signup: ['Sign up', 'Accounts are coming soon. You will need one to upload resources, but downloads will not need an account.'],
+    upload: ['Upload a resource', 'Uploads are coming soon. You will need an account to upload, and every upload will be checked before it appears on the site.']
+  };
+  function openDialog(kind) {
+    if (!texts[kind]) return;
+    document.getElementById('dlg-title').textContent = texts[kind][0];
+    document.getElementById('dlg-text').textContent = texts[kind][1];
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else { alert(texts[kind][0] + ': ' + texts[kind][1]); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dialog]'), function (b) {
+    b.addEventListener('click', function () { openDialog(b.getAttribute('data-dialog')); });
+  });
+  document.getElementById('dlg-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', function () {
+    if (texts[location.hash.slice(1)]) history.replaceState(null, '', location.pathname + location.search);
+  });
+  function fromHash() { openDialog(location.hash.slice(1)); }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
 })();
 </script>
 </body>
