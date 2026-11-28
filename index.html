@@ -64,6 +64,8 @@ h1{margin:0}
 .nb.primary:hover{background:#f7e3bd}
 dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:420px;width:calc(100% - 40px)}
 dialog::backdrop{background:rgba(10,12,24,.72)}
+dialog{max-height:90vh;overflow:auto}
+dialog.wide{max-width:560px}
 dialog h2{margin:0 0 8px;font-size:1.4rem}
 dialog p{margin:0 0 20px;color:var(--muted)}
 @media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.topbar{gap:8px}}
@@ -73,12 +75,21 @@ dialog p{margin:0 0 20px;color:var(--muted)}
 dialog label{display:block;margin:0 0 14px;font-size:.9rem;color:var(--muted)}
 dialog input{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
 dialog input:focus{border-color:var(--sand)}
-#auth-msg,#name-msg{min-height:1.4em;margin:0 0 12px;font-size:.9rem;color:var(--sand)}
+#auth-msg,#name-msg,#up-msg{min-height:1.4em;margin:0 0 12px;font-size:.9rem;color:var(--sand)}
 .linkbtn{background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--sand);text-decoration:underline;cursor:pointer}
 .dlg-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+dialog textarea,dialog select{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
+dialog textarea{min-height:110px;resize:vertical}
+dialog input[type=file]{padding:9px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
+.checks label{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text)}
+.checks input{display:inline-block;width:auto;margin:0}
+.agree{display:flex!important;gap:10px;align-items:flex-start;color:var(--text)!important}
+.agree input{width:auto;margin:5px 0 0;flex:none}
+.hint{display:block;margin-top:4px;font-size:.82rem;color:var(--muted)}
 .dlg-actions{margin-bottom:6px}
 #dlg-close{margin-top:22px;background:transparent;border-color:var(--line)}
-#authform:not([hidden])~#dlg-close,#nameform:not([hidden])~#dlg-close{display:block;width:100%;padding-top:10px;padding-bottom:10px;border-top:1px solid var(--line);border-radius:10px}
+#authform:not([hidden])~#dlg-close,#nameform:not([hidden])~#dlg-close,#uploadform:not([hidden])~#dlg-close{display:block;width:100%;padding-top:10px;padding-bottom:10px;border-top:1px solid var(--line);border-radius:10px}
 
 /* library */
 .fgroup{margin-top:8px}
@@ -303,6 +314,34 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     <p id="name-msg" role="status"></p>
     <button type="submit" class="nb primary" id="name-submit">Save username</button>
   </form>
+  <form id="uploadform" hidden>
+    <label>Title<input type="text" id="up-title" maxlength="80" minlength="3" required></label>
+    <label>Category
+      <select id="up-category" required>
+        <option value="">Choose one</option>
+        <option value="plugins">Plugin</option>
+        <option value="skripts">Skript</option>
+        <option value="ffa">FFA map</option>
+        <option value="guides">Guide</option>
+      </select>
+    </label>
+    <label>Short summary<input type="text" id="up-summary" maxlength="200" minlength="10" required><span class="hint">One or two sentences, shown on the card.</span></label>
+    <label>Full description<textarea id="up-desc" maxlength="5000"></textarea></label>
+    <label>Minecraft versions it works on
+      <span class="checks">
+        <label><input type="checkbox" name="up-ver" value="1.21">1.21</label>
+        <label><input type="checkbox" name="up-ver" value="1.20">1.20</label>
+        <label><input type="checkbox" name="up-ver" value="1.19">1.19</label>
+        <label><input type="checkbox" name="up-ver" value="1.18">1.18</label>
+      </span>
+    </label>
+    <label>Requires<input type="text" id="up-requires" maxlength="200" placeholder="For example: Skript, SkBee"></label>
+    <label>Version of your resource<input type="text" id="up-version" maxlength="20" placeholder="1.0"></label>
+    <label>File<input type="file" id="up-file" accept=".sk,.jar,.zip" required><span class="hint">.sk, .jar or .zip, up to 20 MB.</span></label>
+    <label class="agree"><input type="checkbox" id="up-agree" required><span>I made this, or I have permission to share it. I believe it is safe and contains no malware.</span></label>
+    <p id="up-msg" role="status"></p>
+    <button type="submit" class="nb primary" id="up-submit">Submit for review</button>
+  </form>
   <button type="button" class="nb" id="dlg-close">Close</button>
 </dialog>
 
@@ -395,15 +434,30 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   var keys = ['login', 'signup', 'upload'];
   var nameForm = document.getElementById('nameform');
   var nameMsg = document.getElementById('name-msg');
+  var upForm = document.getElementById('uploadform');
+  var upMsg = document.getElementById('up-msg');
 
   function nameOf(u) { var m = u && u.user_metadata; return (m && m.username) || ''; }
 
   function showNameForm() {
     form.hidden = true;
+    upForm.hidden = true;
+    dlg.classList.remove('wide');
     nameForm.hidden = false;
     nameMsg.textContent = '';
     titleEl.textContent = 'Choose a username';
     textEl.textContent = 'This is the name shown on your account and your uploads. Pick one you are happy to make public.';
+    showDialog();
+  }
+
+  function showUpload() {
+    form.hidden = true;
+    nameForm.hidden = true;
+    upForm.hidden = false;
+    upMsg.textContent = '';
+    dlg.classList.add('wide');
+    titleEl.textContent = 'Upload a resource';
+    textEl.textContent = 'Every upload is checked by us before it appears on the site.';
     showDialog();
   }
 
@@ -417,6 +471,8 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     mode = m;
     msg.textContent = '';
     nameForm.hidden = true;
+    upForm.hidden = true;
+    dlg.classList.remove('wide');
     document.getElementById('auth-name-wrap').hidden = m !== 'signup';
     document.getElementById('auth-name').required = m === 'signup';
     form.hidden = false;
@@ -430,6 +486,8 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   function showInfo(heading, text) {
     form.hidden = true;
     nameForm.hidden = true;
+    upForm.hidden = true;
+    dlg.classList.remove('wide');
     titleEl.textContent = heading;
     textEl.textContent = text;
   }
@@ -440,8 +498,8 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     if (user && !nameOf(user)) { showNameForm(); return; }
     if (user && kind !== 'upload') { showInfo('You are logged in', 'Signed in as ' + nameOf(user) + '.'); showDialog(); return; }
     if (kind === 'upload') {
-      if (user) showInfo('Upload a resource', 'Uploads are coming soon. Every upload will be checked before it appears on the site.');
-      else setMode('login', 'Log in to upload');
+      if (user) { showUpload(); return; }
+      setMode('login', 'Log in to upload');
     } else setMode(kind);
     showDialog();
   }
@@ -494,6 +552,43 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       nameForm.reset();
       dlg.close();
     }).catch(function () { nameMsg.textContent = 'Something went wrong. Please try again.'; });
+  });
+
+  upForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var file = document.getElementById('up-file').files[0];
+    var btn = document.getElementById('up-submit');
+    if (!file) { upMsg.textContent = 'Please choose a file.'; return; }
+    if (!/\.(sk|jar|zip)$/i.test(file.name)) { upMsg.textContent = 'The file must be a .sk, .jar or .zip file.'; return; }
+    if (file.size > 20 * 1024 * 1024) { upMsg.textContent = 'The file is too big. The limit is 20 MB.'; return; }
+    var versions = Array.prototype.map.call(document.querySelectorAll('input[name="up-ver"]:checked'), function (c) { return c.value; });
+    var path = user.id + '/' + Date.now() + '-' + file.name.replace(/[^A-Za-z0-9._-]/g, '_');
+    btn.disabled = true;
+    upMsg.textContent = 'Uploading, please wait...';
+    sb.storage.from('resource-files').upload(path, file, { upsert: false }).then(function (r) {
+      if (r.error) throw r.error;
+      return sb.from('resources').insert({
+        title: document.getElementById('up-title').value.trim(),
+        category: document.getElementById('up-category').value,
+        summary: document.getElementById('up-summary').value.trim(),
+        description: document.getElementById('up-desc').value.trim() || null,
+        mc_versions: versions,
+        requires: document.getElementById('up-requires').value.trim() || null,
+        version: document.getElementById('up-version').value.trim() || null,
+        file_path: path
+      });
+    }).then(function (r) {
+      btn.disabled = false;
+      if (r.error) {
+        sb.storage.from('resource-files').remove([path]);
+        throw r.error;
+      }
+      upForm.reset();
+      showInfo('Submitted for review', 'Thank you! Your resource is waiting for review. It will appear on the site once it is approved.');
+    }).catch(function (err) {
+      btn.disabled = false;
+      upMsg.textContent = 'Could not upload: ' + (err && err.message ? err.message : 'please try again.');
+    });
   });
 
   swapBtn.addEventListener('click', function () { setMode(mode === 'login' ? 'signup' : 'login'); });
