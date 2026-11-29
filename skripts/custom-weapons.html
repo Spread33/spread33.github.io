@@ -14,6 +14,7 @@
 <meta property="og:title" content="Custom Weapons Skript – 17 FFA weapons with abilities">
 <meta property="og:description" content="Dash swords, dash mace, lightning sword, healing axe, dome axe and more. Free Skript for Minecraft FFA servers.">
 <meta property="og:url" content="https://spread33.github.io/skripts/custom-weapons.html">
+<meta property="og:image" content="https://spread33.github.io/images/custom-weapons-barrier-reef-axe.jpg">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
 {"@type":"ListItem","position":1,"name":"Arenix","item":"https://spread33.github.io/"},
@@ -29,7 +30,12 @@ a{color:var(--sand)}
 :focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding:0 20px}
 header{border-bottom:1px solid var(--line)}
-.bar{padding:18px 0}
+.bar{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.navb{display:flex;gap:10px}
+.nb{font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);color:var(--text);text-decoration:none;line-height:1.4}
+.nb:hover{border-color:var(--sand)}
+.nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+@media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.navb{gap:8px}}
 .brand{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--text);text-decoration:none}
 .crumbs{margin:28px 0 0;font-size:.9rem;color:var(--muted)}
 .crumbs a{color:var(--muted)}
@@ -53,7 +59,10 @@ th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vert
 th{background:var(--surface);color:var(--muted);font-weight:600;font-size:.85rem}
 tr:last-child td{border-bottom:0}
 td:first-child{font-weight:600;white-space:nowrap}
-.shots{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+.gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+.gallery figure{margin:0}
+.gallery img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gallery figcaption{margin-top:8px;color:var(--muted);font-size:.9rem;line-height:1.5}
 .log{border-left:3px solid var(--skripts);padding-left:16px}
 .log h3{margin:0;font-size:1.05rem}
 .log p{margin:4px 0 0}
@@ -63,7 +72,9 @@ footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<header><div class="wrap bar"><a class="brand" href="../">Arenix</a></div></header>
+<header><div class="wrap bar"><a class="brand" href="../">Arenix</a>
+  <div class="navb"><a class="nb" href="../#login">Log in</a><a class="nb" href="../#signup">Sign up</a><a class="nb primary" href="../#upload">Upload</a></div>
+</div></header>
 
 <main class="wrap">
   <p class="crumbs"><a href="../">Arenix</a> / <a href="../#library">Skripts</a> / Custom Weapons</p>
@@ -73,17 +84,27 @@ footer a{color:var(--muted)}
 
   <dl class="facts">
     <div><dt>Requires</dt><dd>Skript and SkBee</dd></div>
-    <div><dt>Minecraft version</dt><dd>1.21.11 or newer</dd></div>
+    <div><dt>Tested on Minecraft</dt><dd>1.21.11</dd></div>
     <div><dt>Version</dt><dd>1.0</dd></div>
     <div><dt>File</dt><dd>Custom_Weapons.sk</dd></div>
   </dl>
 
   <a class="btn" href="../downloads/Custom_Weapons.sk" download>Download Custom_Weapons.sk</a>
   <p class="btnnote">Free. Needs Skript and SkBee installed on your server.</p>
+  <p class="btnnote"><a href="../legal.html#takedown">Report a problem with this resource</a></p>
 
   <section id="screenshots">
     <h2>Screenshots</h2>
-    <div class="shots">Screenshots coming soon.</div>
+    <div class="gallery">
+      <figure>
+        <a href="../images/custom-weapons-menu.png" target="_blank" rel="noopener"><img src="../images/custom-weapons-menu.png" width="674" height="857" loading="lazy" alt="The Weapons Inventory menu showing all 17 weapons: swords, a spear, axes, bows and maces"></a>
+        <figcaption>The weapons menu. Operators run /tidegui and click a weapon to get it.</figcaption>
+      </figure>
+      <figure>
+        <a href="../images/custom-weapons-barrier-reef-axe.jpg" target="_blank" rel="noopener"><img src="../images/custom-weapons-barrier-reef-axe.jpg" width="1280" height="720" loading="lazy" alt="The Barrier Reef Axe ability creating a protective dome of blocks around the player"></a>
+        <figcaption>The Barrier Reef Axe building its protective dome around the player.</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section id="weapons">
