@@ -35,6 +35,11 @@ header{border-bottom:1px solid var(--line)}
 .nb{font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);color:var(--text);text-decoration:none;line-height:1.4}
 .nb:hover{border-color:var(--sand)}
 .nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+.nb.pro{border-color:var(--sand);color:var(--sand);animation:proglow 3.4s ease-in-out infinite}
+.nb.pro::before{content:"\2605";margin-right:6px;font-size:.8em}
+.nb.pro:hover{background:rgba(241,214,160,.12)}
+@keyframes proglow{0%,100%{box-shadow:0 0 0 0 rgba(241,214,160,0)}50%{box-shadow:0 0 14px 0 rgba(241,214,160,.4)}}
+@media (prefers-reduced-motion:reduce){.nb.pro{animation:none}}
 @media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.navb{gap:8px}}
 .brand{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--text);text-decoration:none}
 .crumbs{margin:28px 0 0;font-size:.9rem;color:var(--muted)}
@@ -62,6 +67,11 @@ td:first-child{font-weight:600;white-space:nowrap}
 .gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
 .gallery figure{margin:0}
 .gallery img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gallery a{cursor:zoom-in}
+#lb{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;overflow:visible}
+#lb::backdrop{background:rgba(10,12,24,.9)}
+#lb img{display:block;max-width:96vw;max-height:88vh;width:auto;height:auto;border-radius:10px;cursor:zoom-out}
+#lb p{margin:10px 0 0;text-align:center;color:var(--muted);font-size:.85rem}
 .gallery figcaption{margin-top:8px;color:var(--muted);font-size:.9rem;line-height:1.5}
 .log{border-left:3px solid var(--skripts);padding-left:16px}
 .log h3{margin:0;font-size:1.05rem}
@@ -73,7 +83,7 @@ footer a{color:var(--muted)}
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="../">Arenix</a>
-  <div class="navb"><a class="nb" href="../#login">Log in</a><a class="nb" href="../#signup">Sign up</a><a class="nb primary" href="../#upload">Upload</a></div>
+  <div class="navb"><a class="nb" href="../#login">Log in</a><a class="nb" href="../#signup">Sign up</a><a class="nb pro" href="../pro.html">Pro</a><a class="nb primary" href="../#upload">Upload</a></div>
 </div></header>
 
 <main class="wrap">
@@ -97,11 +107,11 @@ footer a{color:var(--muted)}
     <h2>Screenshots</h2>
     <div class="gallery">
       <figure>
-        <a href="../images/custom-weapons-menu.png" target="_blank" rel="noopener"><img src="../images/custom-weapons-menu.png" width="674" height="857" loading="lazy" alt="The Weapons Inventory menu showing all 17 weapons: swords, a spear, axes, bows and maces"></a>
+        <a href="../images/custom-weapons-menu.png"><img src="../images/custom-weapons-menu.png" width="674" height="857" loading="lazy" alt="The Weapons Inventory menu showing all 17 weapons: swords, a spear, axes, bows and maces"></a>
         <figcaption>The weapons menu. Operators run /tidegui and click a weapon to get it.</figcaption>
       </figure>
       <figure>
-        <a href="../images/custom-weapons-barrier-reef-axe.jpg" target="_blank" rel="noopener"><img src="../images/custom-weapons-barrier-reef-axe.jpg" width="1280" height="720" loading="lazy" alt="The Barrier Reef Axe ability creating a protective dome of blocks around the player"></a>
+        <a href="../images/custom-weapons-barrier-reef-axe.jpg"><img src="../images/custom-weapons-barrier-reef-axe.jpg" width="1280" height="720" loading="lazy" alt="The Barrier Reef Axe ability creating a protective dome of blocks around the player"></a>
         <figcaption>The Barrier Reef Axe building its protective dome around the player.</figcaption>
       </figure>
     </div>
@@ -167,5 +177,26 @@ footer a{color:var(--muted)}
     © 2026 Arenix. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
   </div>
 </footer>
+
+<dialog id="lb" aria-label="Enlarged screenshot">
+  <img id="lb-img" src="" alt="">
+  <p>Click anywhere or press Esc to close</p>
+</dialog>
+<script>
+(function () {
+  var lb = document.getElementById('lb');
+  var big = document.getElementById('lb-img');
+  if (!lb.showModal) return;
+  Array.prototype.forEach.call(document.querySelectorAll('.gallery a'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      big.src = a.getAttribute('href');
+      big.alt = a.querySelector('img').alt;
+      lb.showModal();
+    });
+  });
+  lb.addEventListener('click', function () { lb.close(); });
+})();
+</script>
 </body>
 </html>
