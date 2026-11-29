@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arenix Pro (coming soon) | Arenix</title>
+<meta name="description" content="Arenix Pro is planned as a one-time purchase with priority review for your uploads. Join the waiting list to hear when it opens.">
+<link rel="canonical" href="https://spread33.github.io/pro.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#161a2c">
+<style>
+:root{--bg:#161a2c;--surface:#1f2438;--line:#323855;--text:#f2ead8;--muted:#a7a9bd;--sand:#f1d6a0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--sand)}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.wrap{max-width:740px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--text);text-decoration:none}
+.navb{display:flex;gap:10px}
+.nb{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;line-height:1.4;cursor:pointer}
+.nb:hover{border-color:var(--sand)}
+.nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+.nb[disabled]{opacity:.6;cursor:wait}
+@media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.navb{gap:8px}}
+.crumbs{margin:28px 0 0;font-size:.9rem;color:var(--muted)}
+.crumbs a{color:var(--muted)}
+.badge{display:inline-block;margin:12px 0 0;padding:2px 12px;border:1px solid var(--sand);border-radius:999px;color:var(--sand);font-size:.85rem;font-weight:600}
+h1{margin:10px 0 12px;font-size:clamp(1.9rem,5.5vw,2.6rem);line-height:1.15;letter-spacing:-.02em}
+.lead{font-size:1.15rem;color:#e4dfee}
+h2{margin:44px 0 10px;font-size:1.5rem;letter-spacing:-.01em}
+p,li{color:#d9d6e4}
+li{margin-bottom:8px}
+.note{padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--sand);border-radius:10px;background:var(--surface)}
+.note p{margin:0}
+.box{margin-top:16px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#msg{min-height:1.5em;margin:12px 0 0;color:var(--sand);font-size:.95rem}
+footer{margin-top:64px;border-top:1px solid var(--line);background:#12162a;padding:32px 0;color:var(--muted);font-size:.9rem}
+footer a{color:var(--muted)}
+.fl{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./">Arenix</a>
+  <div class="navb"><a class="nb" href="./#login">Log in</a><a class="nb" href="./#signup">Sign up</a><a class="nb primary" href="./#upload">Upload</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="./">Arenix</a> / Pro</p>
+  <span class="badge">Coming soon</span>
+  <h1>Arenix Pro</h1>
+  <p class="lead">Pro is a planned one-time purchase for people who upload to Arenix. It is not available yet.</p>
+
+  <div class="note"><p>Nothing on this page can be bought yet. The plans below are ideas and may change before Pro opens.</p></div>
+
+  <h2>What Pro is planned to include</h2>
+  <ul>
+    <li><strong>Priority review.</strong> Your uploads are checked before everyone else&rsquo;s.</li>
+    <li><strong>Selling your own resources.</strong> Later on, the option to put a price on a listing instead of making it free. This needs payments to be set up first, so it will come after the rest.</li>
+  </ul>
+
+  <h2>Price</h2>
+  <p>It will be a single payment, not a subscription. The price has not been set yet.</p>
+
+  <h2>Uploading today</h2>
+  <p>Uploading is free for anyone with an account. Every upload is reviewed before it appears on the site.</p>
+
+  <h2>Join the waiting list</h2>
+  <div class="box">
+    <p id="login" hidden>Please <a href="./#login">log in or sign up</a> first, then come back and join the list.</p>
+    <button type="button" class="nb primary" id="join" hidden>Tell me when Pro opens</button>
+    <p id="msg" role="status"></p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fl"><a href="./">Home</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#takedown">Content removal</a><a href="legal.html#disclaimer">Disclaimer</a></div>
+    © 2026 Arenix. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://wufersnmctyoqjwwvpjl.supabase.co', 'sb_publishable_Htz4Q1pXFKHbnHz89feuJQ_JMrRSd-D');
+  var join = document.getElementById('join');
+  var loginMsg = document.getElementById('login');
+  var msg = document.getElementById('msg');
+  var userId = null;
+
+  sb.auth.getSession().then(function (r) {
+    var s = r.data && r.data.session;
+    if (!s) { loginMsg.hidden = false; return; }
+    userId = s.user.id;
+    return sb.from('pro_interest').select('user_id').eq('user_id', userId).maybeSingle().then(function (x) {
+      if (x.data) { msg.textContent = 'You are on the list. Thank you!'; return; }
+      join.hidden = false;
+    });
+  });
+
+  join.addEventListener('click', function () {
+    join.disabled = true;
+    msg.textContent = 'Saving...';
+    sb.from('pro_interest').insert({}).then(function (r) {
+      if (r.error && r.error.code !== '23505') {
+        join.disabled = false;
+        msg.textContent = 'Could not save: ' + r.error.message;
+        return;
+      }
+      join.hidden = true;
+      msg.textContent = 'You are on the list. Thank you!';
+    }).catch(function () { join.disabled = false; msg.textContent = 'Something went wrong. Please try again.'; });
+  });
+})();
+</script>
+</body>
+</html>
