@@ -210,7 +210,7 @@ h1{margin:32px 0 6px;font-size:1.8rem}
     });
     sorted.forEach(function (rq) {
       var card = el('article', 'item');
-      card.appendChild(el('span', 'kind', 'Custom work request'));
+      card.appendChild(el('span', 'kind', { skript: 'Skript request', plugin: 'Plugin request', other: 'Custom request' }[rq.kind] || 'Custom request'));
       card.appendChild(el('h2', '', names[rq.requester_id] || 'An account'));
       var bits = [new Date(rq.created_at).toLocaleString(), 'Status: ' + rq.status];
       if (rq.mc_version) bits.push('Minecraft ' + rq.mc_version);
@@ -334,7 +334,7 @@ h1{margin:32px 0 6px;font-size:1.8rem}
               });
           }).then(function (p2) {
             (p2.data || []).forEach(function (row) { names[row.id] = row.username; });
-            return sb.from('work_requests').select('id,requester_id,description,budget,contact,mc_version,status,created_at')
+            return sb.from('work_requests').select('id,requester_id,kind,description,budget,contact,mc_version,status,created_at')
               .order('created_at', { ascending: false });
           }).then(function (wr) {
             requests = (wr && wr.data) || [];

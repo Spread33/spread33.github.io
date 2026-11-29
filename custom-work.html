@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Custom Minecraft Skript work for your server | Arenix</title>
-<meta name="description" content="Need a custom Skript for your Minecraft server? Describe what you want, like custom weapons, menus or messages, and get a quote.">
+<title>Custom Minecraft Skripts and plugins for your server | Arenix</title>
+<meta name="description" content="Need a custom Skript or plugin for your Minecraft server? Describe what you want, like custom weapons, menus or messages. Skripts from $5, plugins from $20.">
 <link rel="canonical" href="https://spread33.github.io/custom-work.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#161a2c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Custom Minecraft Skript work | Arenix">
-<meta property="og:description" content="Describe the Skript you want for your server and get a quote.">
+<meta property="og:title" content="Custom Minecraft Skripts and plugins | Arenix">
+<meta property="og:description" content="Describe the Skript or plugin you want for your server and get a quote.">
 <meta property="og:url" content="https://spread33.github.io/custom-work.html">
 <style>
 :root{--bg:#161a2c;--surface:#1f2438;--line:#323855;--text:#f2ead8;--muted:#a7a9bd;--sand:#f1d6a0}
@@ -40,8 +40,8 @@ p,li{color:#d9d6e4}
 li{margin-bottom:8px}
 .formbox{margin-top:16px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
 label{display:block;margin:0 0 16px;font-size:.92rem;color:var(--muted)}
-input,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
-input:focus,textarea:focus{border-color:var(--sand)}
+input,textarea,select{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
+input:focus,textarea:focus,select:focus{border-color:var(--sand)}
 textarea{min-height:150px;resize:vertical}
 .hint{display:block;margin-top:4px;font-size:.82rem}
 #msg{min-height:1.5em;margin:12px 0 0;color:var(--sand);font-size:.95rem}
@@ -58,11 +58,19 @@ footer a{color:var(--muted)}
 
 <main class="wrap">
   <p class="crumbs"><a href="./">Arenix</a> / Custom work</p>
-  <h1>Custom Skript work for your server</h1>
+  <h1>Custom Skripts and plugins for your server</h1>
   <p class="lead">Want a feature that doesn&rsquo;t exist yet? Tell me what you&rsquo;re after and I&rsquo;ll reply with a quote.</p>
 
   <h2>What I make</h2>
-  <p>I write custom Skripts for Minecraft servers, for example weapons with special abilities, menus, and custom messages. For an example of my work, look at the <a href="skripts/custom-weapons.html">Custom Weapons Skript</a>, which adds 17 weapons.</p>
+  <p>I build custom Skripts and plugins for Minecraft servers, for example weapons with special abilities, menus, and custom messages. I build them using AI tools, and I test and fix each one before I send it to you. For an example, look at the <a href="skripts/custom-weapons.html">Custom Weapons Skript</a>, which adds 17 weapons.</p>
+  <p>Large or complicated plugins may cost more or may not be possible. I will tell you after I read your request.</p>
+
+  <h2>Prices</h2>
+  <ul>
+    <li><strong>Skripts:</strong> from $5</li>
+    <li><strong>Plugins:</strong> from $20</li>
+  </ul>
+  <p>The final price depends on how big the job is. I will confirm it with you before I start.</p>
 
   <h2>How it works</h2>
   <ol>
@@ -76,6 +84,14 @@ footer a{color:var(--muted)}
   <div class="formbox">
     <p id="login" class="small" hidden>Please <a href="./#login">log in or sign up</a> first, then come back to send your request. An account keeps spam out.</p>
     <form id="form" hidden>
+      <label>What kind of thing is it?
+        <select id="kind" required>
+          <option value="">Choose one</option>
+          <option value="skript">A Skript</option>
+          <option value="plugin">A plugin</option>
+          <option value="other">Not sure</option>
+        </select>
+      </label>
       <label>What do you want made?
         <textarea id="desc" minlength="20" maxlength="2000" required></textarea>
         <span class="hint">Describe what the script should do. The more detail, the better the quote.</span>
@@ -114,6 +130,7 @@ footer a{color:var(--muted)}
     btn.disabled = true;
     msg.textContent = 'Sending...';
     sb.from('work_requests').insert({
+      kind: document.getElementById('kind').value,
       description: document.getElementById('desc').value.trim(),
       mc_version: document.getElementById('ver').value.trim() || null,
       budget: document.getElementById('budget').value.trim() || null,
