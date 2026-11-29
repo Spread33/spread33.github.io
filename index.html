@@ -62,6 +62,11 @@ h1{margin:0}
 .nb:hover{border-color:var(--sand)}
 .nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
 .nb.primary:hover{background:#f7e3bd}
+.nb.pro{border-color:var(--sand);color:var(--sand);animation:proglow 3.4s ease-in-out infinite}
+.nb.pro::before{content:"\2605";margin-right:6px;font-size:.8em}
+.nb.pro:hover{background:rgba(241,214,160,.12)}
+@keyframes proglow{0%,100%{box-shadow:0 0 0 0 rgba(241,214,160,0)}50%{box-shadow:0 0 14px 0 rgba(241,214,160,.4)}}
+@media (prefers-reduced-motion:reduce){.nb.pro{animation:none}}
 dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:420px;width:calc(100% - 40px)}
 dialog::backdrop{background:rgba(10,12,24,.72)}
 dialog{max-height:90vh;overflow:auto}
@@ -129,6 +134,10 @@ dialog input[type=file]{padding:9px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:auto;padding-top:12px;font-size:.85rem;color:var(--muted)}
 .ver{border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--text)}
 .sample{margin-left:auto}
+.procta{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;margin:0 0 20px;padding:24px;background:var(--surface);border:1px solid var(--sand);border-radius:16px}
+.procta h2{margin:0 0 4px;font-size:1.3rem}
+.procta p{margin:0;color:var(--muted)}
+.procta .nb{display:inline-block}
 .cta{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;margin:0 0 56px;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
 .cta h2{margin:0 0 4px;font-size:1.3rem}
 .cta p{margin:0;color:var(--muted)}
@@ -192,6 +201,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       <button type="button" class="nb" id="btn-login" data-dialog="login">Log in</button>
       <button type="button" class="nb" id="btn-signup" data-dialog="signup">Sign up</button>
       <button type="button" class="nb" id="btn-logout" hidden>Log out</button>
+      <a class="nb pro" href="pro.html">Pro</a>
       <button type="button" class="nb primary" data-dialog="upload">Upload</button>
     </div>
     <h1><span class="wm">Arenix</span><span class="sub">Resources for building Minecraft servers</span></h1>
@@ -258,6 +268,14 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       <div class="foot"><span class="ver">3 min read</span><span>Beginner</span></div>
     </article>
     </section>
+
+  <section class="procta">
+    <div>
+      <h2>Arenix Pro is coming soon</h2>
+      <p>Get your uploads reviewed first. Join the waiting list to hear when it opens.</p>
+    </div>
+    <a class="nb pro" href="pro.html">See Arenix Pro</a>
+  </section>
 
   <section class="cta">
     <div>

@@ -25,6 +25,11 @@ header{border-bottom:1px solid var(--line)}
 .nb{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;line-height:1.4;cursor:pointer}
 .nb:hover{border-color:var(--sand)}
 .nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+.nb.pro{border-color:var(--sand);color:var(--sand);animation:proglow 3.4s ease-in-out infinite}
+.nb.pro::before{content:"\2605";margin-right:6px;font-size:.8em}
+.nb.pro:hover{background:rgba(241,214,160,.12)}
+@keyframes proglow{0%,100%{box-shadow:0 0 0 0 rgba(241,214,160,0)}50%{box-shadow:0 0 14px 0 rgba(241,214,160,.4)}}
+@media (prefers-reduced-motion:reduce){.nb.pro{animation:none}}
 .nb[disabled]{opacity:.6;cursor:wait}
 @media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.navb{gap:8px}}
 .crumbs{margin:28px 0 0;font-size:.9rem;color:var(--muted)}
@@ -46,7 +51,7 @@ footer a{color:var(--muted)}
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="./">Arenix</a>
-  <div class="navb"><a class="nb" href="./#login">Log in</a><a class="nb" href="./#signup">Sign up</a><a class="nb primary" href="./#upload">Upload</a></div>
+  <div class="navb"><a class="nb" href="./#login">Log in</a><a class="nb" href="./#signup">Sign up</a><a class="nb pro" href="./pro.html">Pro</a><a class="nb primary" href="./#upload">Upload</a></div>
 </div></header>
 
 <main class="wrap">

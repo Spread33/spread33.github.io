@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to install Skript, SkBee and your first script | Arenix</title>
+<meta name="description" content="Beginner guide to installing Skript and the SkBee addon on a Paper Minecraft server, adding a .sk script, and using /sk reload to load it.">
+<link rel="canonical" href="https://spread33.github.io/guides/install-skript-and-skbee.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#161a2c">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to install Skript, SkBee and your first script">
+<meta property="og:description" content="Beginner guide to installing Skript and the SkBee addon on a Paper Minecraft server, adding a .sk script, and using /sk reload to load it.">
+<meta property="og:url" content="https://spread33.github.io/guides/install-skript-and-skbee.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"How to install Skript, SkBee and your first script","description":"Beginner guide to installing Skript and the SkBee addon on a Paper Minecraft server, adding a .sk script, and using /sk reload to load it.","datePublished":"2026-11-28","dateModified":"2026-11-28","author":{"@type":"Organization","name":"Arenix"},"publisher":{"@type":"Organization","name":"Arenix"},"mainEntityOfPage":"https://spread33.github.io/guides/install-skript-and-skbee.html"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"Arenix","item":"https://spread33.github.io/"},
+{"@type":"ListItem","position":2,"name":"Guides","item":"https://spread33.github.io/"},
+{"@type":"ListItem","position":3,"name":"How to install Skript, SkBee and your first script","item":"https://spread33.github.io/guides/install-skript-and-skbee.html"}]}
+</script>
+<style>
+:root{--bg:#161a2c;--surface:#1f2438;--line:#323855;--text:#f2ead8;--muted:#a7a9bd;--sand:#f1d6a0;--guides:#8fb8a0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--sand)}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.wrap{max-width:740px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--text);text-decoration:none}
+.navb{display:flex;gap:10px}
+.nb{font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);color:var(--text);text-decoration:none;line-height:1.4}
+.nb:hover{border-color:var(--sand)}
+.nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+.nb.pro{border-color:var(--sand);color:var(--sand);animation:proglow 3.4s ease-in-out infinite}
+.nb.pro::before{content:"\2605";margin-right:6px;font-size:.8em}
+.nb.pro:hover{background:rgba(241,214,160,.12)}
+@keyframes proglow{0%,100%{box-shadow:0 0 0 0 rgba(241,214,160,0)}50%{box-shadow:0 0 14px 0 rgba(241,214,160,.4)}}
+@media (prefers-reduced-motion:reduce){.nb.pro{animation:none}}
+@media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.navb{gap:8px}}
+.crumbs{margin:28px 0 0;font-size:.9rem;color:var(--muted)}
+.crumbs a{color:var(--muted)}
+.kind{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--guides)}
+.kind::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--guides);transform:rotate(45deg)}
+h1{margin:12px 0 10px;font-size:clamp(1.9rem,5.5vw,2.6rem);line-height:1.15;letter-spacing:-.02em}
+.meta{margin:0 0 28px;color:var(--muted);font-size:.92rem}
+.lead{font-size:1.15rem;color:#e4dfee}
+h2{margin:44px 0 10px;font-size:1.5rem;letter-spacing:-.01em}
+p,li{color:#d9d6e4}
+li{margin-bottom:8px}
+code{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em;color:var(--sand)}
+pre{overflow-x:auto;background:#12162a;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+pre code{background:none;border:0;padding:0;color:#e8e2d0}
+.note{padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--guides);border-radius:10px;background:var(--surface)}
+.note p{margin:0}
+.sources{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+.sources a{color:var(--muted)}
+.next{margin-top:32px}
+footer{margin-top:64px;border-top:1px solid var(--line);background:#12162a;padding:32px 0;color:var(--muted);font-size:.9rem}
+footer a{color:var(--muted)}
+.fl{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="../">Arenix</a>
+  <div class="navb"><a class="nb" href="../#login">Log in</a><a class="nb" href="../#signup">Sign up</a><a class="nb pro" href="../pro.html">Pro</a><a class="nb primary" href="../#upload">Upload</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="../">Arenix</a> / <a href="../#library">Guides</a> / Install Skript and SkBee</p>
+  <article>
+    <span class="kind">Guide</span>
+    <h1>How to install Skript, SkBee and your first script</h1>
+    <p class="meta">3 min read &middot; Beginner &middot; Published November 28, 2026</p>
+    <p class="lead">Skript lets you add features to your server by writing or installing short scripts that read like plain English. Many scripts, including the <a href="../skripts/custom-weapons.html">Custom Weapons Skript</a> on Arenix, also need an addon called SkBee. This guide sets up both.</p>
+
+    <h2>Before you start</h2>
+    <ul>
+      <li><strong>Skript needs Paper.</strong> Skript&rsquo;s own download page says it requires Paper and that Spigot does not work.</li>
+      <li><strong>Check versions.</strong> Skript supports the most recent 18 months of Minecraft versions, counted from the release date of Skript&rsquo;s newest version. Use the Versions tab on its download page to find the right file for your server.</li>
+      <li><strong>Java.</strong> SkBee lists Java 17 or newer as a requirement.</li>
+    </ul>
+
+    <h2>Step 1: Install Skript</h2>
+    <p>Skript is a plugin, so you install it like any other. Put the <code>.jar</code> file in your server&rsquo;s <code>plugins</code> folder and restart the server. If you need help with that, see <a href="add-plugins-to-paper-server.html">How to add plugins to a Paper server</a>.</p>
+    <p>After the restart, Skript makes a folder called <code>Skript</code> inside <code>plugins</code>. The part you will use is the <code>scripts</code> folder inside it, which holds all your scripts.</p>
+
+    <h2>Step 2: Install SkBee</h2>
+    <p>SkBee is an addon, and addons are installed the same way as plugins. Download the SkBee version that matches your Minecraft version, using the Versions tab and its game version filter on its download page. SkBee lists Skript 2.10 or newer as a requirement.</p>
+    <p>Put the file in the <code>plugins</code> folder next to Skript and restart the server. Watch the console while it starts to make sure both Skript and SkBee load without errors.</p>
+
+    <h2>Step 3: Add a script</h2>
+    <p>Scripts are files that end in <code>.sk</code>. To install one, move it into <code>plugins/Skript/scripts</code>. A file only counts as a script if its name ends in <code>.sk</code>.</p>
+
+    <h2>Step 4: Load it</h2>
+    <p>Run this in the server console, or in game as an operator, using your script&rsquo;s file name:</p>
+<pre><code>/sk reload welcome</code></pre>
+    <p>That reloads just that one script. To reload every script, use <code>/sk reload all</code>. After a reload, Skript prints the result in the console. If something is wrong, it tells you which line and why.</p>
+
+    <h2>Try a first script</h2>
+    <p>Make a file named <code>welcome.sk</code> in the <code>scripts</code> folder with this inside:</p>
+<pre><code>on join:
+    send "Welcome to the server, %player%!" to player</code></pre>
+    <p>Save it, run <code>/sk reload welcome</code>, then join the server. You should see the message. The indented line is part of the event above it, so keep the spacing the same.</p>
+
+    <h2>Turning a script off</h2>
+    <p>To switch a script off without deleting it, put a hyphen at the start of its file name, like <code>-welcome.sk</code>. You can also use <code>/sk disable welcome</code> and <code>/sk enable welcome</code>.</p>
+
+    <h2>If something goes wrong</h2>
+    <ul>
+      <li><strong>Check the console first.</strong> Skript reports errors with the line number.</li>
+      <li><strong>Make sure the file ends in <code>.sk</code></strong> and is inside <code>plugins/Skript/scripts</code>.</li>
+      <li><strong>Check what the script needs.</strong> Its download page should list the addons it requires.</li>
+    </ul>
+
+    <p class="next"><strong>Before you run a script from someone else:</strong> <a href="check-a-skript-before-running-it.html">How to check a Skript before you run it</a>.</p>
+
+    <p class="sources">Sources checked on November 28, 2026: the <a href="https://modrinth.com/project/skript" rel="noopener">Skript</a> and <a href="https://modrinth.com/project/skbee" rel="noopener">SkBee</a> pages on Modrinth, and the Skript documentation at <a href="https://docs.skriptlang.org" rel="noopener">docs.skriptlang.org</a>. Requirements change, so check those pages for the latest.</p>
+
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fl"><a href="../">Home</a><a href="../legal.html#terms">Terms of use</a><a href="../legal.html#privacy">Privacy policy</a><a href="../legal.html#takedown">Content removal</a><a href="../legal.html#disclaimer">Disclaimer</a></div>
+    © 2026 Arenix. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+  </div>
+</footer>
+</body>
+</html>
