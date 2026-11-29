@@ -69,6 +69,7 @@ h1{margin:32px 0 6px;font-size:1.8rem}
       <button type="button" class="btn" data-status="approved" aria-pressed="false">Approved <span></span></button>
       <button type="button" class="btn" data-status="rejected" aria-pressed="false">Rejected <span></span></button>
       <button type="button" class="btn" data-status="reports" aria-pressed="false">Reports <span></span></button>
+      <button type="button" class="btn" data-status="requests" aria-pressed="false">Requests <span></span></button>
     </div>
     <div id="list"></div>
   </div>
@@ -87,6 +88,7 @@ h1{margin:32px 0 6px;font-size:1.8rem}
   var all = [];
   var names = {};
   var reports = [];
+  var requests = [];
   var reasons = { malware: 'Malware or harmful', stolen: 'Stolen work', misleading: 'Misleading', broken: 'Does not work', other: 'Other' };
 
   function el(tag, cls, text) {
@@ -102,7 +104,9 @@ h1{margin:32px 0 6px;font-size:1.8rem}
       var st = t.getAttribute('data-status');
       var n = st === 'reports'
         ? reports.filter(function (x) { return x.status === 'open'; }).length
-        : all.filter(function (x) { return x.status === st; }).length;
+        : st === 'requests'
+          ? requests.filter(function (x) { return x.status === 'new'; }).length
+          : all.filter(function (x) { return x.status === st; }).length;
       t.querySelector('span').textContent = '(' + n + ')';
     });
   }
@@ -198,9 +202,58 @@ h1{margin:32px 0 6px;font-size:1.8rem}
     });
   }
 
+  function renderRequests() {
+    list.textContent = '';
+    if (!requests.length) { list.appendChild(el('p', 'state', 'No requests yet.')); return; }
+    var sorted = requests.slice().sort(function (x, y) {
+      return ((x.status === 'new' ? 0 : 1) - (y.status === 'new' ? 0 : 1)) || (new Date(y.created_at) - new Date(x.created_at));
+    });
+    sorted.forEach(function (rq) {
+      var card = el('article', 'item');
+      card.appendChild(el('span', 'kind', 'Custom work request'));
+      card.appendChild(el('h2', '', names[rq.requester_id] || 'An account'));
+      var bits = [new Date(rq.created_at).toLocaleString(), 'Status: ' + rq.status];
+      if (rq.mc_version) bits.push('Minecraft ' + rq.mc_version);
+      if (rq.budget) bits.push('Budget: ' + rq.budget);
+      card.appendChild(el('p', 'meta', bits.join('  |  ')));
+      card.appendChild(el('p', '', 'Contact: ' + rq.contact));
+      card.appendChild(el('div', 'desc', rq.description));
+      var msg = el('p', 'msg');
+      var actions = el('div', 'actions');
+      var btns = [];
+      function add(label, cls, status) {
+        var b = el('button', 'btn ' + cls, label);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          btns.forEach(function (x) { x.disabled = true; });
+          msg.textContent = 'Saving...';
+          sb.from('work_requests').update({ status: status }).eq('id', rq.id).select('id').then(function (r) {
+            if (r.error || !r.data || !r.data.length) {
+              btns.forEach(function (x) { x.disabled = false; });
+              msg.textContent = 'Could not save. ' + (r.error ? r.error.message : 'You may not have permission.');
+              return;
+            }
+            rq.status = status;
+            counts();
+            renderRequests();
+          });
+        });
+        btns.push(b);
+        actions.appendChild(b);
+      }
+      if (rq.status === 'new') { add('Mark replied', 'good', 'replied'); add('Decline', 'bad', 'declined'); }
+      if (rq.status === 'replied') { add('Mark done', 'good', 'done'); add('Decline', 'bad', 'declined'); }
+      if (rq.status === 'done' || rq.status === 'declined') add('Reopen', '', 'new');
+      card.appendChild(actions);
+      card.appendChild(msg);
+      list.appendChild(card);
+    });
+  }
+
   function render() {
     list.textContent = '';
     if (current === 'reports') { renderReports(); return; }
+    if (current === 'requests') { renderRequests(); return; }
     var shown = all.filter(function (x) { return x.status === current; });
     if (!shown.length) { list.appendChild(el('p', 'state', 'Nothing here.')); return; }
     shown.forEach(function (item) {
@@ -281,6 +334,15 @@ h1{margin:32px 0 6px;font-size:1.8rem}
               });
           }).then(function (p2) {
             (p2.data || []).forEach(function (row) { names[row.id] = row.username; });
+            return sb.from('work_requests').select('id,requester_id,description,budget,contact,mc_version,status,created_at')
+              .order('created_at', { ascending: false });
+          }).then(function (wr) {
+            requests = (wr && wr.data) || [];
+            var ids = requests.map(function (x) { return x.requester_id; })
+              .filter(function (v, i, arr) { return arr.indexOf(v) === i && !names[v]; });
+            return ids.length ? sb.from('profiles').select('id,username').in('id', ids) : { data: [] };
+          }).then(function (p3) {
+            (p3.data || []).forEach(function (row) { names[row.id] = row.username; });
             state.hidden = true;
             panel.hidden = false;
             counts();

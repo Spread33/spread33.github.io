@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Minecraft Skript work for your server | Arenix</title>
+<meta name="description" content="Need a custom Skript for your Minecraft server? Describe what you want, like custom weapons, menus or messages, and get a quote.">
+<link rel="canonical" href="https://spread33.github.io/custom-work.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#161a2c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Custom Minecraft Skript work | Arenix">
+<meta property="og:description" content="Describe the Skript you want for your server and get a quote.">
+<meta property="og:url" content="https://spread33.github.io/custom-work.html">
+<style>
+:root{--bg:#161a2c;--surface:#1f2438;--line:#323855;--text:#f2ead8;--muted:#a7a9bd;--sand:#f1d6a0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--sand)}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.wrap{max-width:740px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{padding:18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--text);text-decoration:none}
+.navb{display:flex;gap:10px}
+.nb{font:inherit;font-size:.95rem;font-weight:600;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;line-height:1.4;cursor:pointer}
+.nb:hover{border-color:var(--sand)}
+.nb.primary{background:var(--sand);border-color:var(--sand);color:#161a2c}
+.nb[disabled]{opacity:.6;cursor:wait}
+@media (max-width:480px){.nb{padding:6px 11px;font-size:.85rem}.navb{gap:8px}}
+.crumbs{margin:28px 0 0;font-size:.9rem;color:var(--muted)}
+.crumbs a{color:var(--muted)}
+h1{margin:12px 0 12px;font-size:clamp(1.9rem,5.5vw,2.6rem);line-height:1.15;letter-spacing:-.02em}
+.lead{font-size:1.15rem;color:#e4dfee}
+h2{margin:44px 0 10px;font-size:1.5rem;letter-spacing:-.01em}
+p,li{color:#d9d6e4}
+li{margin-bottom:8px}
+.formbox{margin-top:16px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+label{display:block;margin:0 0 16px;font-size:.92rem;color:var(--muted)}
+input,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
+input:focus,textarea:focus{border-color:var(--sand)}
+textarea{min-height:150px;resize:vertical}
+.hint{display:block;margin-top:4px;font-size:.82rem}
+#msg{min-height:1.5em;margin:12px 0 0;color:var(--sand);font-size:.95rem}
+.small{color:var(--muted);font-size:.9rem}
+footer{margin-top:64px;border-top:1px solid var(--line);background:#12162a;padding:32px 0;color:var(--muted);font-size:.9rem}
+footer a{color:var(--muted)}
+.fl{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="./">Arenix</a>
+  <div class="navb"><a class="nb" href="./#login">Log in</a><a class="nb" href="./#signup">Sign up</a><a class="nb primary" href="./#upload">Upload</a></div>
+</div></header>
+
+<main class="wrap">
+  <p class="crumbs"><a href="./">Arenix</a> / Custom work</p>
+  <h1>Custom Skript work for your server</h1>
+  <p class="lead">Want a feature that doesn&rsquo;t exist yet? Tell me what you&rsquo;re after and I&rsquo;ll reply with a quote.</p>
+
+  <h2>What I make</h2>
+  <p>I write custom Skripts for Minecraft servers, for example weapons with special abilities, menus, and custom messages. For an example of my work, look at the <a href="skripts/custom-weapons.html">Custom Weapons Skript</a>, which adds 17 weapons.</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Send a request</strong> below with what you want the script to do.</li>
+    <li><strong>I reply</strong> with questions if I need them, and a price.</li>
+    <li><strong>We agree</strong> on the details and payment before I start.</li>
+    <li><strong>I build it</strong> and send it to you, and you test it on your server.</li>
+  </ol>
+
+  <h2>Send a request</h2>
+  <div class="formbox">
+    <p id="login" class="small" hidden>Please <a href="./#login">log in or sign up</a> first, then come back to send your request. An account keeps spam out.</p>
+    <form id="form" hidden>
+      <label>What do you want made?
+        <textarea id="desc" minlength="20" maxlength="2000" required></textarea>
+        <span class="hint">Describe what the script should do. The more detail, the better the quote.</span>
+      </label>
+      <label>Minecraft version of your server (optional)<input type="text" id="ver" maxlength="20" placeholder="For example: 1.21.11"></label>
+      <label>Your budget (optional)<input type="text" id="budget" maxlength="50" placeholder="For example: $20"></label>
+      <label>How should I contact you?<input type="text" id="contact" minlength="3" maxlength="100" required placeholder="Your Discord username or email"><span class="hint">Only the site owner can see this.</span></label>
+      <button type="submit" class="nb primary" id="send">Send request</button>
+    </form>
+    <p id="msg" role="status"></p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fl"><a href="./">Home</a><a href="legal.html#terms">Terms of use</a><a href="legal.html#privacy">Privacy policy</a><a href="legal.html#takedown">Content removal</a><a href="legal.html#disclaimer">Disclaimer</a></div>
+    © 2026 Arenix. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var sb = window.supabase.createClient('https://wufersnmctyoqjwwvpjl.supabase.co', 'sb_publishable_Htz4Q1pXFKHbnHz89feuJQ_JMrRSd-D');
+  var form = document.getElementById('form');
+  var loginMsg = document.getElementById('login');
+  var msg = document.getElementById('msg');
+
+  sb.auth.getSession().then(function (r) {
+    if (r.data && r.data.session) form.hidden = false; else loginMsg.hidden = false;
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('send');
+    btn.disabled = true;
+    msg.textContent = 'Sending...';
+    sb.from('work_requests').insert({
+      description: document.getElementById('desc').value.trim(),
+      mc_version: document.getElementById('ver').value.trim() || null,
+      budget: document.getElementById('budget').value.trim() || null,
+      contact: document.getElementById('contact').value.trim()
+    }).then(function (r) {
+      btn.disabled = false;
+      if (r.error) {
+        msg.textContent = 'Could not send your request: ' + r.error.message;
+        return;
+      }
+      form.hidden = true;
+      form.reset();
+      msg.textContent = 'Thank you! Your request was sent. I will contact you using the details you gave.';
+    }).catch(function () {
+      btn.disabled = false;
+      msg.textContent = 'Something went wrong. Please try again.';
+    });
+  });
+})();
+</script>
+</body>
+</html>
