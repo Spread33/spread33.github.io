@@ -86,6 +86,7 @@ dialog input:focus{border-color:var(--sand)}
 .dlg-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 dialog textarea,dialog select{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:var(--text);background:#12162a;border:1px solid var(--line);border-radius:10px}
 dialog textarea{min-height:110px;resize:vertical}
+dialog textarea.tall{min-height:240px}
 dialog input[type=file]{padding:9px}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
 .checks label{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text)}
@@ -362,16 +363,16 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       </select>
     </label>
     <label>Short summary<input type="text" id="up-summary" maxlength="200" minlength="10" required><span class="hint">One or two sentences, shown on the card.</span></label>
-    <label>Full description<textarea id="up-desc" maxlength="5000"></textarea></label>
+    <label id="up-desc-wrap"><span id="up-desc-label">Full description</span><textarea id="up-desc" maxlength="20000"></textarea><span class="hint" id="up-desc-hint" hidden>Write your guide as plain text. Leave a blank line between paragraphs. At least 200 characters.</span></label>
     <div>
       <span class="flabel">Minecraft versions it works on</span>
       <span class="checks"><label><input type="checkbox" name="up-ver" value="26">26.x</label><label><input type="checkbox" name="up-ver" value="1.21">1.21</label><label><input type="checkbox" name="up-ver" value="1.20">1.20</label></span>
       <details class="older"><summary>Older versions</summary><span class="checks"><label><input type="checkbox" name="up-ver" value="1.19">1.19</label><label><input type="checkbox" name="up-ver" value="1.18">1.18</label><label><input type="checkbox" name="up-ver" value="1.17">1.17</label><label><input type="checkbox" name="up-ver" value="1.16">1.16</label><label><input type="checkbox" name="up-ver" value="1.15">1.15</label><label><input type="checkbox" name="up-ver" value="1.14">1.14</label><label><input type="checkbox" name="up-ver" value="1.13">1.13</label><label><input type="checkbox" name="up-ver" value="1.12">1.12</label><label><input type="checkbox" name="up-ver" value="1.11">1.11</label><label><input type="checkbox" name="up-ver" value="1.10">1.10</label><label><input type="checkbox" name="up-ver" value="1.9">1.9</label><label><input type="checkbox" name="up-ver" value="1.8">1.8</label></span></details>
     </div>
-    <label>Requires<input type="text" id="up-requires" maxlength="200" placeholder="For example: Skript, SkBee"></label>
-    <label>Version of your resource<input type="text" id="up-version" maxlength="20" placeholder="1.0"></label>
-    <label>File<input type="file" id="up-file" accept=".sk,.jar,.zip" required><span class="hint">.sk, .jar or .zip, up to 20 MB. A .jar file is shown with a warning that it was not reviewed.</span></label>
-    <label class="agree"><input type="checkbox" id="up-agree" required><span>I made this, or I have permission to share it. I believe it is safe and contains no malware.</span></label>
+    <label id="up-req-wrap">Requires<input type="text" id="up-requires" maxlength="200" placeholder="For example: Skript, SkBee"></label>
+    <label id="up-ver-wrap">Version of your resource<input type="text" id="up-version" maxlength="20" placeholder="1.0"></label>
+    <label id="up-file-wrap">File<input type="file" id="up-file" accept=".sk,.jar,.zip" required><span class="hint">.sk, .jar or .zip, up to 20 MB. A .jar file is shown with a warning that it was not reviewed.</span></label>
+    <label class="agree"><input type="checkbox" id="up-agree" required><span id="up-agree-text">I made this, or I have permission to share it. I believe it is safe and contains no malware.</span></label>
     <p class="hint">Want your uploads reviewed first? <a href="pro.html">See Arenix Pro (coming soon)</a>.</p>
     <p id="up-msg" role="status"></p>
     <button type="submit" class="nb primary" id="up-submit">Submit for review</button>
@@ -607,7 +608,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
 
   function loadResources() {
     var kinds = { plugins: 'Plugin', skripts: 'Skript', ffa: 'FFA map', guides: 'Guide' };
-    sb.from('resources').select('id,title,category,summary,mc_versions,requires,version,author_id,file_path')
+    sb.from('resources').select('id,title,category,summary,description,mc_versions,requires,version,author_id,file_path')
       .eq('status', 'approved').order('created_at', { ascending: false }).then(function (r) {
         if (r.error || !r.data || !r.data.length) return;
         var ids = r.data.map(function (x) { return x.author_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
@@ -620,7 +621,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
           r.data.forEach(function (item) {
             var card = el('article', 'card');
             card.setAttribute('data-cat', item.category);
-            card.setAttribute('data-versions', (item.mc_versions && item.mc_versions.length) ? item.mc_versions.join(' ') : 'none');
+            card.setAttribute('data-versions', (item.mc_versions && item.mc_versions.length) ? item.mc_versions.join(' ') : (item.category === 'guides' ? 'all' : 'none'));
             card.appendChild(el('span', 'kind', kinds[item.category] || 'Resource'));
             var h = el('h3');
             var a = el('a', '', item.title);
@@ -630,7 +631,12 @@ footer a:hover{color:var(--sand);text-decoration:underline}
             card.appendChild(el('p', '', item.summary));
             if (/\.jar$/i.test(item.file_path || '')) card.appendChild(el('p', 'warn', 'Not reviewed: .jar files cannot be checked reliably. Download at your own risk.'));
             var foot = el('div', 'foot');
-            foot.appendChild(el('span', 'ver', (item.mc_versions && item.mc_versions.length) ? item.mc_versions.map(vlabel).join(', ') : 'Version not listed'));
+            if (item.category === 'guides') {
+              var words = (item.description || '').split(/\s+/).filter(Boolean).length;
+              foot.appendChild(el('span', 'ver', Math.max(1, Math.ceil(words / 200)) + ' min read'));
+            } else {
+              foot.appendChild(el('span', 'ver', (item.mc_versions && item.mc_versions.length) ? item.mc_versions.map(vlabel).join(', ') : 'Version not listed'));
+            }
             if (item.requires) foot.appendChild(el('span', '', 'Needs ' + item.requires));
             if (names[item.author_id]) foot.appendChild(el('span', '', 'by ' + names[item.author_id]));
             card.appendChild(foot);
@@ -685,40 +691,64 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     }).catch(function () { nameMsg.textContent = 'Something went wrong. Please try again.'; });
   });
 
+  function applyCategory() {
+    var guide = document.getElementById('up-category').value === 'guides';
+    var desc = document.getElementById('up-desc');
+    document.getElementById('up-file-wrap').hidden = guide;
+    document.getElementById('up-file').required = !guide;
+    document.getElementById('up-req-wrap').hidden = guide;
+    document.getElementById('up-ver-wrap').hidden = guide;
+    document.getElementById('up-desc-label').textContent = guide ? 'Your guide' : 'Full description';
+    document.getElementById('up-desc-hint').hidden = !guide;
+    desc.required = guide;
+    desc.minLength = guide ? 200 : 0;
+    desc.classList.toggle('tall', guide);
+    document.getElementById('up-agree-text').textContent = guide
+      ? 'I wrote this guide, or I have permission to share it. To the best of my knowledge it is accurate and safe to follow.'
+      : 'I made this, or I have permission to share it. I believe it is safe and contains no malware.';
+  }
+  document.getElementById('up-category').addEventListener('change', applyCategory);
+
   upForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    var file = document.getElementById('up-file').files[0];
     var btn = document.getElementById('up-submit');
-    if (!file) { upMsg.textContent = 'Please choose a file.'; return; }
-    if (!/\.(sk|jar|zip)$/i.test(file.name)) { upMsg.textContent = 'The file must be a .sk, .jar or .zip file.'; return; }
-    if (file.size > 20 * 1024 * 1024) { upMsg.textContent = 'The file is too big. The limit is 20 MB.'; return; }
+    var isGuide = document.getElementById('up-category').value === 'guides';
+    var file = document.getElementById('up-file').files[0];
+    var path = null;
+    if (!isGuide) {
+      if (!file) { upMsg.textContent = 'Please choose a file.'; return; }
+      if (!/\.(sk|jar|zip)$/i.test(file.name)) { upMsg.textContent = 'The file must be a .sk, .jar or .zip file.'; return; }
+      if (file.size > 20 * 1024 * 1024) { upMsg.textContent = 'The file is too big. The limit is 20 MB.'; return; }
+      path = user.id + '/' + Date.now() + '-' + file.name.replace(/[^A-Za-z0-9._-]/g, '_');
+    }
     var versions = Array.prototype.map.call(document.querySelectorAll('input[name="up-ver"]:checked'), function (c) { return c.value; });
-    var path = user.id + '/' + Date.now() + '-' + file.name.replace(/[^A-Za-z0-9._-]/g, '_');
     btn.disabled = true;
-    upMsg.textContent = 'Uploading, please wait...';
-    sb.storage.from('resource-files').upload(path, file, { upsert: false }).then(function (r) {
-      if (r.error) throw r.error;
+    upMsg.textContent = isGuide ? 'Submitting, please wait...' : 'Uploading, please wait...';
+    var first = isGuide ? Promise.resolve({}) : sb.storage.from('resource-files').upload(path, file, { upsert: false });
+    first.then(function (r) {
+      if (r && r.error) throw r.error;
       return sb.from('resources').insert({
         title: document.getElementById('up-title').value.trim(),
         category: document.getElementById('up-category').value,
         summary: document.getElementById('up-summary').value.trim(),
         description: document.getElementById('up-desc').value.trim() || null,
         mc_versions: versions,
-        requires: document.getElementById('up-requires').value.trim() || null,
-        version: document.getElementById('up-version').value.trim() || null,
+        requires: isGuide ? null : (document.getElementById('up-requires').value.trim() || null),
+        version: isGuide ? null : (document.getElementById('up-version').value.trim() || null),
         file_path: path
       });
     }).then(function (r) {
       btn.disabled = false;
       if (r.error) {
-        sb.storage.from('resource-files').remove([path]);
+        if (path) sb.storage.from('resource-files').remove([path]);
         throw r.error;
       }
       upForm.reset();
-      showInfo('Submitted for review', 'Thank you! Your resource is waiting for review. It will appear on the site once it is approved.');
+      applyCategory();
+      showInfo('Submitted for review', 'Thank you! Your ' + (isGuide ? 'guide' : 'resource') + ' is waiting for review. It will appear on the site once it is approved.');
     }).catch(function (err) {
       btn.disabled = false;
-      upMsg.textContent = 'Could not upload: ' + (err && err.message ? err.message : 'please try again.');
+      upMsg.textContent = 'Could not submit: ' + (err && err.message ? err.message : 'please try again.');
     });
   });
 

@@ -86,7 +86,7 @@ footer a{color:var(--muted)}
     </div>
     <button type="button" class="btn" id="dl">Download</button>
     <p id="dl-msg" role="status"></p>
-    <p class="note">This is a community upload. Uploads are reviewed before they appear, but you should still back up your server and scan any file before you run it.</p>
+    <p class="note" id="note">This is a community upload. Uploads are reviewed before they appear, but you should still back up your server and scan any file before you run it.</p>
     <div id="reportbox">
       <button type="button" class="linkbtn" id="report-toggle">Report this resource</button>
       <div id="report-panel" hidden>
@@ -109,7 +109,7 @@ footer a{color:var(--muted)}
       </div>
     </div>
     <div id="descwrap" hidden>
-      <h2>Description</h2>
+      <h2 id="desc-title">Description</h2>
       <p class="desc" id="desc"></p>
     </div>
   </article>
@@ -191,7 +191,14 @@ footer a{color:var(--muted)}
       document.getElementById('title').textContent = d.title;
       document.getElementById('summary').textContent = d.summary;
       if (d.requires) fact('Requires', d.requires);
-      fact('Minecraft version', d.mc_versions && d.mc_versions.length ? d.mc_versions.map(function (v) { return v === '26' ? '26.x' : v; }).join(', ') : 'Not listed');
+      if (d.category !== 'guides' || (d.mc_versions && d.mc_versions.length)) fact('Minecraft version', d.mc_versions && d.mc_versions.length ? d.mc_versions.map(function (v) { return v === '26' ? '26.x' : v; }).join(', ') : 'Not listed');
+      var isGuide = d.category === 'guides';
+      if (isGuide) {
+        var words = (d.description || '').split(/\s+/).filter(Boolean).length;
+        fact('Read time', Math.max(1, Math.ceil(words / 200)) + ' min read');
+        document.getElementById('desc-title').textContent = 'Guide';
+        document.getElementById('note').textContent = 'This is a community guide. It is reviewed before it appears, but check any commands or steps before you use them on a real server.';
+      }
       if (d.version) fact('Version', d.version);
       if (d.description) { document.getElementById('desc').textContent = d.description; document.getElementById('descwrap').hidden = false; }
       sb.from('profiles').select('username').eq('id', d.author_id).maybeSingle().then(function (p) {
