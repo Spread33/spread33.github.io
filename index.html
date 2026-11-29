@@ -99,6 +99,12 @@ dialog input[type=file]{padding:9px}
 .filters button{--c:var(--sand);display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .2s,border-color .2s}
 .filters button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
 .filters button:hover{border-color:var(--c)}
+.filters select{font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.filters select:hover,.filters select:focus{border-color:var(--sand)}
+.filters select.on{background:var(--sand);border-color:var(--sand);color:#161a2c;font-weight:700}
+.flabel{display:block;margin:0 0 6px;font-size:.9rem;color:var(--muted)}
+.older{margin:8px 0 14px}
+.older summary{cursor:pointer;color:var(--sand);font-size:.9rem}
 .filters button span{color:var(--muted);font-size:.85rem}
 .filters button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#161a2c;font-weight:700}
 .filters button[aria-pressed="true"]::before{background:#161a2c}
@@ -202,10 +208,24 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   <p class="fl-label">Minecraft version</p>
   <nav class="filters" aria-label="Minecraft version">
     <button type="button" data-version="any" aria-pressed="true">Any version <span></span></button>
+    <button type="button" data-version="26" aria-pressed="false">26.x <span></span></button>
     <button type="button" data-version="1.21" aria-pressed="false">1.21 <span></span></button>
     <button type="button" data-version="1.20" aria-pressed="false">1.20 <span></span></button>
-    <button type="button" data-version="1.19" aria-pressed="false">1.19 <span></span></button>
-    <button type="button" data-version="1.18" aria-pressed="false">1.18 <span></span></button>
+    <select id="ver-more" aria-label="More Minecraft versions">
+      <option value="">More versions</option>
+      <option value="1.19">1.19</option>
+      <option value="1.18">1.18</option>
+      <option value="1.17">1.17</option>
+      <option value="1.16">1.16</option>
+      <option value="1.15">1.15</option>
+      <option value="1.14">1.14</option>
+      <option value="1.13">1.13</option>
+      <option value="1.12">1.12</option>
+      <option value="1.11">1.11</option>
+      <option value="1.10">1.10</option>
+      <option value="1.9">1.9</option>
+      <option value="1.8">1.8</option>
+    </select>
   </nav></div>
 
   <section class="grid" id="grid" aria-label="Resources">
@@ -233,46 +253,9 @@ footer a:hover{color:var(--sand);text-decoration:underline}
       <p>How to read a .sk file and spot risky commands before it goes on your server.</p>
       <div class="foot"><span class="ver">3 min read</span><span>Beginner</span></div>
     </article>
-    <!-- SAMPLE LISTINGS: replace with real ones. Each <article> is one listing. -->
-    <article class="card" data-cat="plugins" data-versions="1.21">
-      <span class="kind">Plugin</span>
-      <h3>Warp Menu</h3>
-      <p>A clickable menu for setting up and teleporting to server warps.</p>
-      <div class="foot"><span class="ver">1.21.x</span><span>Page coming soon</span><span class="sample">Sample</span></div>
-    </article>
-    <article class="card" data-cat="plugins" data-versions="1.20 1.21">
-      <span class="kind">Plugin</span>
-      <h3>Chat Formatter</h3>
-      <p>Change how player names and ranks look in chat.</p>
-      <div class="foot"><span class="ver">1.20–1.21</span><span>Page coming soon</span><span class="sample">Sample</span></div>
-    </article>
-    <article class="card" data-cat="skripts" data-versions="1.19 1.20 1.21">
-      <span class="kind">Skript</span>
-      <h3>Daily Rewards</h3>
-      <p>A Skript that gives players a reward once every 24 hours.</p>
-      <div class="foot"><span class="ver">1.19–1.21</span><span>Page coming soon</span><span class="sample">Sample</span></div>
-    </article>
-    <article class="card" data-cat="skripts" data-versions="1.19 1.20 1.21">
-      <span class="kind">Skript</span>
-      <h3>Custom Join Messages</h3>
-      <p>Show a different welcome message for new and returning players.</p>
-      <div class="foot"><span class="ver">1.19–1.21</span><span>Page coming soon</span><span class="sample">Sample</span></div>
-    </article>
-    <article class="card" data-cat="ffa" data-versions="1.21">
-      <span class="kind">FFA map</span>
-      <h3>Floating Islands</h3>
-      <p>A compact FFA arena with islands, bridges and a central fight zone.</p>
-      <div class="foot"><span class="ver">1.21.x</span><span>Page coming soon</span><span class="sample">Sample</span></div>
-    </article>
-    <article class="card" data-cat="guides" data-versions="all">
-      <span class="kind">Guide</span>
-      <h3>Set up a Paper server</h3>
-      <p>A step-by-step guide to running your first Paper server for friends.</p>
-      <div class="foot"><span class="ver">Beginner</span><span>Page coming soon</span><span class="sample">Sample</span></div>
-    </article>
-  </section>
+    </section>
 
-  <p class="empty" id="empty">No results. Try a different word or choose another category.</p>
+  <p class="empty" id="empty">No results yet. Try a different word, category or version.</p>
 </main>
 
 <footer>
@@ -348,14 +331,11 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     </label>
     <label>Short summary<input type="text" id="up-summary" maxlength="200" minlength="10" required><span class="hint">One or two sentences, shown on the card.</span></label>
     <label>Full description<textarea id="up-desc" maxlength="5000"></textarea></label>
-    <label>Minecraft versions it works on
-      <span class="checks">
-        <label><input type="checkbox" name="up-ver" value="1.21">1.21</label>
-        <label><input type="checkbox" name="up-ver" value="1.20">1.20</label>
-        <label><input type="checkbox" name="up-ver" value="1.19">1.19</label>
-        <label><input type="checkbox" name="up-ver" value="1.18">1.18</label>
-      </span>
-    </label>
+    <div>
+      <span class="flabel">Minecraft versions it works on</span>
+      <span class="checks"><label><input type="checkbox" name="up-ver" value="26">26.x</label><label><input type="checkbox" name="up-ver" value="1.21">1.21</label><label><input type="checkbox" name="up-ver" value="1.20">1.20</label></span>
+      <details class="older"><summary>Older versions</summary><span class="checks"><label><input type="checkbox" name="up-ver" value="1.19">1.19</label><label><input type="checkbox" name="up-ver" value="1.18">1.18</label><label><input type="checkbox" name="up-ver" value="1.17">1.17</label><label><input type="checkbox" name="up-ver" value="1.16">1.16</label><label><input type="checkbox" name="up-ver" value="1.15">1.15</label><label><input type="checkbox" name="up-ver" value="1.14">1.14</label><label><input type="checkbox" name="up-ver" value="1.13">1.13</label><label><input type="checkbox" name="up-ver" value="1.12">1.12</label><label><input type="checkbox" name="up-ver" value="1.11">1.11</label><label><input type="checkbox" name="up-ver" value="1.10">1.10</label><label><input type="checkbox" name="up-ver" value="1.9">1.9</label><label><input type="checkbox" name="up-ver" value="1.8">1.8</label></span></details>
+    </div>
     <label>Requires<input type="text" id="up-requires" maxlength="200" placeholder="For example: Skript, SkBee"></label>
     <label>Version of your resource<input type="text" id="up-version" maxlength="20" placeholder="1.0"></label>
     <label>File<input type="file" id="up-file" accept=".sk,.jar,.zip" required><span class="hint">.sk, .jar or .zip, up to 20 MB. A .jar file is shown with a warning that it was not reviewed.</span></label>
@@ -373,6 +353,8 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
   var catButtons = Array.prototype.slice.call(document.querySelectorAll('button[data-filter]'));
   var verButtons = Array.prototype.slice.call(document.querySelectorAll('button[data-version]'));
+  var moreSel = document.getElementById('ver-more');
+  function vlabel(v) { return v === '26' ? '26.x' : v; }
   var input = document.getElementById('q');
   var empty = document.getElementById('empty');
   var category = 'all';
@@ -401,6 +383,11 @@ footer a:hover{color:var(--sand);text-decoration:underline}
     verButtons.forEach(function (btn) {
       var v = btn.getAttribute('data-version');
       btn.querySelector('span').textContent = v === 'any' ? cards.length : cards.filter(function (c) { return hasVersion(c, v); }).length;
+    });
+    Array.prototype.forEach.call(moreSel.options, function (o) {
+      if (!o.value) return;
+      var n = cards.filter(function (c) { return hasVersion(c, o.value); }).length;
+      o.textContent = o.value + ' (' + n + ')';
     });
     cards.forEach(function (c, i) {
       if (c.classList.contains('in')) return;
@@ -436,9 +423,18 @@ footer a:hover{color:var(--sand);text-decoration:underline}
   verButtons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       version = btn.getAttribute('data-version');
+      moreSel.value = '';
+      moreSel.classList.remove('on');
       verButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
       update();
     });
+  });
+  moreSel.addEventListener('change', function () {
+    var v = moreSel.value;
+    version = v || 'any';
+    moreSel.classList.toggle('on', !!v);
+    verButtons.forEach(function (b) { b.setAttribute('aria-pressed', (!v && b.getAttribute('data-version') === 'any') ? 'true' : 'false'); });
+    update();
   });
   Array.prototype.forEach.call(document.querySelectorAll('a[data-go]'), function (a) {
     a.addEventListener('click', function () { setCategory(a.getAttribute('data-go')); });
@@ -601,7 +597,7 @@ footer a:hover{color:var(--sand);text-decoration:underline}
             card.appendChild(el('p', '', item.summary));
             if (/\.jar$/i.test(item.file_path || '')) card.appendChild(el('p', 'warn', 'Not reviewed: .jar files cannot be checked reliably. Download at your own risk.'));
             var foot = el('div', 'foot');
-            foot.appendChild(el('span', 'ver', (item.mc_versions && item.mc_versions.length) ? item.mc_versions.join(', ') : 'Version not listed'));
+            foot.appendChild(el('span', 'ver', (item.mc_versions && item.mc_versions.length) ? item.mc_versions.map(vlabel).join(', ') : 'Version not listed'));
             if (item.requires) foot.appendChild(el('span', '', 'Needs ' + item.requires));
             if (names[item.author_id]) foot.appendChild(el('span', '', 'by ' + names[item.author_id]));
             card.appendChild(foot);

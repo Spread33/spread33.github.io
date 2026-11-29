@@ -186,7 +186,7 @@ footer a{color:var(--muted)}
       document.getElementById('title').textContent = d.title;
       document.getElementById('summary').textContent = d.summary;
       if (d.requires) fact('Requires', d.requires);
-      fact('Minecraft version', d.mc_versions && d.mc_versions.length ? d.mc_versions.join(', ') : 'Not listed');
+      fact('Minecraft version', d.mc_versions && d.mc_versions.length ? d.mc_versions.map(function (v) { return v === '26' ? '26.x' : v; }).join(', ') : 'Not listed');
       if (d.version) fact('Version', d.version);
       if (d.description) { document.getElementById('desc').textContent = d.description; document.getElementById('descwrap').hidden = false; }
       sb.from('profiles').select('username').eq('id', d.author_id).maybeSingle().then(function (p) {

@@ -212,7 +212,7 @@ h1{margin:32px 0 6px;font-size:1.8rem}
       card.appendChild(el('p', 'meta', 'By ' + who + '  |  Submitted ' + new Date(item.created_at).toLocaleString() + '  |  File: ' + (item.file_path ? item.file_path.split('/').pop().replace(/^\d+-/, '') : 'none')));
       card.appendChild(el('p', '', item.summary));
       var bits = [];
-      if (item.mc_versions && item.mc_versions.length) bits.push('Minecraft ' + item.mc_versions.join(', '));
+      if (item.mc_versions && item.mc_versions.length) bits.push('Minecraft ' + item.mc_versions.map(function (v) { return v === '26' ? '26.x' : v; }).join(', '));
       if (item.requires) bits.push('Requires ' + item.requires);
       if (item.version) bits.push('Version ' + item.version);
       if (bits.length) card.appendChild(el('p', 'meta', bits.join('  |  ')));
